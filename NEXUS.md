@@ -1,0 +1,116 @@
+# Nexus Mods page: Dynamic Track & Brake Acoustics v0.1.1
+
+Paste each block into the matching field. The blocks use BBCode, which Nexus renders.
+
+---
+
+## Description
+
+```
+Physics-based rail joint, switch and low-speed brake sounds for Railroader. Sounds are computed per axle from the real car geometry, the track class (map editor class or MOW class 1-5), switches, bridges and tunnels, and the camera position.
+
+Native MOW mod (no external loader needed). The code is MIT licensed: modders and the Railroader developers may reuse any of it. The sounds keep the licences of their freesound sources (CC0, CC BY 4.0, CC BY-NC 4.0), listed in [b]CREDITS.md[/b] in the mod folder. Because one source is CC BY-NC, this mod is for [b]non-commercial use only[/b].
+```
+
+## Installation instructions
+
+```
+1. Copy the [b]DynamicTrackAcoustics[/b] folder into [b]Documents\Railroader\Mods[/b].
+2. In Railroader, enable the mod and turn on [b]Allow Unsafe DLL Mods[/b].
+3. Restart Railroader.
+
+To uninstall, delete the [b]DynamicTrackAcoustics[/b] folder. Your settings live in [b]TrackAcoustics.settings.json[/b] inside that folder; keep a copy if you want them back later.
+```
+
+## Main features
+
+```
+[b]Rail joints, per axle[/b]
+[list]
+[*]Every axle of every car within 300 m of the camera clacks at every rail joint, positioned from the real car geometry (trucks, or every wheelset of a steam locomotive).
+[*]Rail length follows the track class: 12.5 / 15 / 18 / 25 / 36 m for classes 1-5. The class set in the map editor is used when a segment has one; otherwise the game's MOW class.
+[*]The joint pattern runs on across track segments, and every joint has its own fixed character.
+[*]Heavier axles hit harder and deeper; driven axles get a small boost.
+[*]The game's own joint clacks are muted.
+[/list]
+
+[b]Speed-dependent sound[/b]
+[list]
+[*]Low speed: soft joint samples, pitch steady up to about 4 mph, then rising in 10 steps up to the crossover speed (31 mph).
+[*]Above the crossover: sharper high-speed joint samples.
+[*]The joint level drops 2 dB between 20 and 35 mph, so fast running becomes a rhythm, not hammering.
+[/list]
+
+[b]Switches[/b]
+[list]
+[*]Frog and heel impacts, frog louder.
+[*]Extra rattle on the diverging route.
+[/list]
+
+[b]Bridges and tunnels[/b]
+[list]
+[*]Every bridge: +3 dB and a small reverb. Steel bridges are also slightly pitched down.
+[*]Tunnels: low-pass filter and a longer, darker reverb.
+[/list]
+
+[b]Low-speed brakes[/b]
+[list]
+[*]Brake shoe squeal in four speed bands (15-10, 10-6, 6-3, 3-0 km/h), crossfading as the train slows and ending on the characteristic "screech end".
+[*]Fade-in from 3 mph above the first band: longer under gentle braking, shorter under hard braking.
+[*]Fade-out over the last metre before the stop, predicted from the actual deceleration; even a sudden stop fades instead of cutting.
+[*]Up to three cars brake audibly at once, the nearest to the camera.
+[/list]
+
+[b]Camera-aware mix[/b]
+[list]
+[*]In the cab or on a car: your own car is loudest, the next two cars much quieter, the rest of the train silent.
+[*]Orbit and trackside cameras: full 3D sound out to 100 m, with Doppler.
+[*]The game's [b]Wheels[/b] volume slider controls these sounds.
+[/list]
+
+[b]In-game tuning window: Ctrl+Shift+A[/b]
+[list]
+[*]Live sliders: rail length, joint volume, pitch variation and rattle per class; level variation and speed level drop; crossover, auto-pitch start, max pitch and pitch steps; frog, heel and rattle volume; cab mix; bridge and tunnel effects; brake fades.
+[*]Save, Reload and Defaults buttons. Everything is also in [b]TrackAcoustics.settings.json[/b].
+[/list]
+
+[b]Known limitations[/b]
+[list]
+[*]Rattle sounds are placeholders; the brake "settle clunk" at the stop is silent for now.
+[*]The tuning window is a simple overlay: clicks on it can also reach the game. It is easiest to use from the orbit camera.
+[*]Not yet tested in multiplayer or with the US (staggered joint) preset.
+[/list]
+
+[b]To-do[/b]
+[list]
+[*]Real rattle recordings (empty and loaded cars)
+[*]A real settle clunk when a braked train comes to rest
+[*]More joint samples, ideally own recordings
+[*]Separate character for wooden trestles vs. steel bridges
+[*]Different joint sound per car type (freight, passenger, locomotive)
+[*]Tuning window in the game's own UI style, with a configurable hotkey
+[*]Test and tune the US preset; test multiplayer and long consists
+[/list]
+```
+
+## Requirements
+
+```
+[list]
+[*]Railroader 0.6 or newer.
+[*][b]Allow Unsafe DLL Mods[/b] must be enabled in the game's mod list (the mod is a native DLL mod).
+[*]No external mod loader needed. Harmony is included in the download.
+[*]Optional: to use per-segment track classes from the map editor, the map must store them with the map customizer's [b]startingClass[/b] field. Without it, the game's MOW track class is used.
+[/list]
+```
+
+## Shout outs
+
+```
+[list]
+[*]The freesound.org recordists whose recordings became the joint and brake sounds: [b]2hear[/b], [b]keng-wai-chane-chick-te[/b], [b]Tomas_Mulcahy[/b], [b]ozvuk[/b] and [b]LG[/b]. Full credits and licences in CREDITS.md.
+[*]Giraffe Lab, for Railroader and its native modding support.
+[*]traincody, whose map customizer stores the per-segment track classes this mod reads.
+[*]Andreas Pardeike, for Harmony.
+[/list]
+```

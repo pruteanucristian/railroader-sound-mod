@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Game-independent logic (joints, switches, MOW classes, brakes, camera routing, voice budgets, WAV reading).
+    netstandard2.0 so it runs inside the game's Unity/Mono runtime. The plugin compiles these sources in
+    directly, so this project exists for the tests and for reuse by other modders.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <RootNamespace>DynamicTrackAcoustics.Core</RootNamespace>
+    <AssemblyName>DynamicTrackAcoustics.Core</AssemblyName>
+  </PropertyGroup>
+
+</Project>

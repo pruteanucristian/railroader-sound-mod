@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Dependency-free test runner for the game-independent core:
+      dotnet run --project tests/Core.Tests
+    Without a .NET SDK, build/run-tests.ps1 compiles and runs the same tests through PowerShell 7.
+  -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>DynamicTrackAcoustics.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Core\DynamicTrackAcoustics.Core.csproj" />
+  </ItemGroup>
+
+</Project>

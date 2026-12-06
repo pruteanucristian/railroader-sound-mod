@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Game plugin. Needs the game's managed DLLs:
+      dotnet build src/Plugin -c Release -p:RailroaderDir="D:\SteamLibrary\steamapps\common\Railroader"
+    (default RailroaderDir below is the standard Steam path). Core sources are compiled in, so the mod ships
+    a single DynamicTrackAcoustics.dll plus 0Harmony.dll.
+  -->
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <AssemblyName>DynamicTrackAcoustics</AssemblyName>
+    <RootNamespace>DynamicTrackAcoustics</RootNamespace>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <RailroaderDir Condition="'$(RailroaderDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Railroader</RailroaderDir>
+    <GameManagedDir Condition="'$(GameManagedDir)' == ''">$(RailroaderDir)\Railroader_Data\Managed</GameManagedDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Core\**\*.cs" Exclude="..\Core\bin\**;..\Core\obj\**" LinkBase="Core" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Same Harmony version as other native MOW mods; shipped next to our DLL (the game does not provide it). -->
+    <PackageReference Include="Lib.Harmony" Version="2.3.6" />
+  </ItemGroup>
+
+  <!-- Compile against the game's own (Unity/Mono) base class library instead of the .NET Framework 4.8 reference
+       assemblies: newer Unity APIs use types such as ReadOnlySpan<T> (AudioClip.SetData) that net48 does not have. -->
+  <PropertyGroup>
+    <NoStdLib>true</NoStdLib>
+  </PropertyGroup>
+  <Target Name="UseGameBaseLibrary" AfterTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <_GameBcl Include="mscorlib;System;System.Core" />
+      <ReferencePath Remove="@(ReferencePath)" Condition="('%(Filename)' == 'mscorlib' or '%(Filename)' == 'System' or '%(Filename)' == 'System.Core') and !$([System.String]::Copy('%(FullPath)').StartsWith('$(GameManagedDir)'))" />
+      <ReferencePath Include="$(GameManagedDir)\%(_GameBcl.Identity).dll" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <Reference Include="Railroader.Modding"><HintPath>$(GameManagedDir)\Railroader.Modding.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Railroader"><HintPath>$(GameManagedDir)\Railroader.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="KeyValue.Runtime"><HintPath>$(GameManagedDir)\KeyValue.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>$(GameManagedDir)\Newtonsoft.Json.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>$(GameManagedDir)\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AudioModule"><HintPath>$(GameManagedDir)\UnityEngine.AudioModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(GameManagedDir)\UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(GameManagedDir)\UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
+    <!-- Unity 2021+ assemblies are built against .NET Standard 2.1; the game ships the facade. -->
+    <Reference Include="netstandard" Condition="Exists('$(GameManagedDir)\netstandard.dll')"><HintPath>$(GameManagedDir)\netstandard.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+
+  <Target Name="CheckGameManagedDir" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(GameManagedDir)\Railroader.Modding.dll')"
+           Text="Railroader managed DLLs not found in '$(GameManagedDir)'. Build with -p:RailroaderDir=&quot;&lt;game folder&gt;&quot;." />
+  </Target>
+
+</Project>

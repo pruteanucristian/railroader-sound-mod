@@ -1,0 +1,18 @@
+{
+ "identifier": "cristian.pruteanu/dynamic-track-acoustics",
+ "version": "0.1.1",
+ "name": "Dynamic Track & Brake Acoustics",
+ "author": "Cristian Pruteanu",
+ "description": "Per-axle rail joint, switch and low-speed brake sounds driven by real car geometry, track class (map editor class or MOW class 1-5), bridges, tunnels and camera position. In-game tuning window: Ctrl+Shift+A. Needs Allow Unsafe DLL Mods.",
+ "dependencies": {
+  "required": [
+   "rr/game >=0.6.0"
+  ]
+ },
+ "license": "MIT",
+ "scope": "unscoped",
+ "exports": {},
+ "assemblies": [
+  "DynamicTrackAcoustics.dll"
+ ]
+}

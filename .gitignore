@@ -1,0 +1,10 @@
+bin/
+obj/
+dist/
+*.user
+.vs/
+.claude/
+*.zip
+*.bak
+# Raw freesound cuts used while choosing samples; the shipped sounds are in mod/Sounds.
+review/

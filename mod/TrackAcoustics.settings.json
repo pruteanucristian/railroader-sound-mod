@@ -1,0 +1,149 @@
+{
+  "RegionPreset": "EU",
+  "MuteStockJoints": true,
+  "MuteStockLowSpeedBrakes": true,
+  "MaxJointVoices": 16,
+  "MaxBrakeVoices": 3,
+  "DebugJoints": false,
+  "DebugJointCount": 40,
+  "InteriorMix": {
+    "CurrentCarVolume": 1.0,
+    "AdjacentCar1Volume": 0.3939,
+    "AdjacentCar2Volume": 0.1057
+  },
+  "LowSpeedBrakes": {
+    "StopThresholdKmh": 0.15,
+    "Layers": {
+      "Band15To10": {
+        "TopKmh": 15.5,
+        "FullHighKmh": 14.5,
+        "FullLowKmh": 10.5,
+        "BottomKmh": 9.5,
+        "Volume": 1.0,
+        "MinPressureFraction": 0.0,
+        "Chance": 1.0,
+        "PulseDepth": 0.05,
+        "PitchDrift": 0.01
+      },
+      "Band10To6": {
+        "TopKmh": 10.5,
+        "FullHighKmh": 9.5,
+        "FullLowKmh": 6.5,
+        "BottomKmh": 5.5,
+        "Volume": 1.0,
+        "MinPressureFraction": 0.0,
+        "Chance": 1.0,
+        "PulseDepth": 0.08,
+        "PitchDrift": 0.01
+      },
+      "Band6To3": {
+        "TopKmh": 6.5,
+        "FullHighKmh": 5.5,
+        "FullLowKmh": 3.3,
+        "BottomKmh": 2.7,
+        "Volume": 1.0,
+        "MinPressureFraction": 0.0,
+        "Chance": 1.0,
+        "PulseDepth": 0.12,
+        "PitchDrift": 0.01
+      },
+      "Band3ToStop": {
+        "TopKmh": 3.3,
+        "FullHighKmh": 2.7,
+        "FullLowKmh": 0.0,
+        "BottomKmh": 0.0,
+        "Volume": 1.0,
+        "MinPressureFraction": 0.0,
+        "Chance": 1.0,
+        "PulseDepth": 0.15,
+        "PitchDrift": 0.01
+      }
+    },
+    "MinCylinderPressurePsi": 0.5,
+    "FullCylinderPressurePsi": 50.0,
+    "StickSlipPulsesPerWheelRev": 4.0,
+    "MinPulseHz": 2.0,
+    "MaxPulseHz": 12.0,
+    "SettleClunkWindowSeconds": 1.0,
+    "AttackSeconds": 0.04,
+    "ReleaseSeconds": 0.08,
+    "StopFadeDistanceM": 1.0,
+    "StopReleaseSeconds": 0.12,
+    "FadeInKmh": 4.828,
+    "VoicePitchOffsets": [
+      -0.04,
+      0.0,
+      0.05
+    ]
+  },
+  "Joints": {
+    "MinSpeedKmh": 1.0,
+    "HighBankSpeedKmh": 49.64642,
+    "AutoPitchStartKmh": 6.228818,
+    "AutoPitchMax": 1.24878776,
+    "AutoPitchSteps": 10,
+    "LowBankPitch": 1.0,
+    "HighBankPitch": 0.9166666,
+    "JointAtSegmentBoundaries": false,
+    "VolumeJitter": 0.15,
+    "SpeedAttenuationStartKmh": 32.187,
+    "SpeedAttenuationEndKmh": 56.327,
+    "SpeedAttenuationDb": 1.979798,
+    "MinBarLengthM": 1.0,
+    "ReferenceAxleLoadKg": 15000.0,
+    "DrivenAxleVolumeBoost": 0.170707077,
+    "StaggeredRailVolume": 0.75,
+    "USRailLengthM": 11.8872,
+    "FrogVolume": 1.43636358,
+    "HeelVolume": 1.0,
+    "RattleVolume": 0.7,
+    "ReversedRattleBoost": 0.25,
+    "MaxCrossingsPerFrame": 8
+  },
+  "Structures": {
+    "TunnelLowPassHz": 3800.0,
+    "TunnelReverbDecaySeconds": 1.05,
+    "TunnelVolume": 1.1,
+    "BridgeVolume": 1.413,
+    "BridgePitch": 0.95,
+    "BridgeReverbDecaySeconds": 0.4,
+    "BridgeReverbLevelMb": -1200.0
+  },
+  "Routing": {
+    "AudibleCutoffM": 159.3939,
+    "DopplerTrackFixedMovingCamera": 0.25,
+    "DopplerCarAttachedTrackside": 0.5
+  },
+  "TrackClasses": {
+    "1": {
+      "RailLengthM": 12.5,
+      "JointVolume": 1.15,
+      "RattleChance": 0.85,
+      "PitchJitter": 0.12
+    },
+    "2": {
+      "RailLengthM": 15.0,
+      "JointVolume": 1.0,
+      "RattleChance": 0.6,
+      "PitchJitter": 0.08
+    },
+    "3": {
+      "RailLengthM": 18.0,
+      "JointVolume": 0.85,
+      "RattleChance": 0.35,
+      "PitchJitter": 0.05
+    },
+    "4": {
+      "RailLengthM": 25.0,
+      "JointVolume": 0.7,
+      "RattleChance": 0.15,
+      "PitchJitter": 0.03
+    },
+    "5": {
+      "RailLengthM": 36.11111,
+      "JointVolume": 0.6005,
+      "RattleChance": 0.05,
+      "PitchJitter": 0.02
+    }
+  }
+}
