@@ -1,4 +1,4 @@
-# Nexus Mods page: Dynamic Track & Brake Acoustics v0.2.0
+# Nexus Mods page: Dynamic Track & Brake Acoustics v0.2.1
 
 Paste each block into the matching field. The blocks use BBCode, which Nexus renders.
 
@@ -28,7 +28,7 @@ To uninstall, delete the [b]DynamicTrackAcoustics[/b] folder. Your settings live
 [b]Rail joints, per axle[/b]
 [list]
 [*]Every axle of every car within 300 m of the camera clacks at every rail joint, positioned from the real car geometry (trucks, or every wheelset of a steam locomotive).
-[*]Rail length follows the track class: 12.5 / 15 / 18 / 25 / 36 m for classes 1-5. The class set in the map editor is used when a segment has one; otherwise the game's MOW class.
+[*]Rail length follows the track class: 12.5 / 18.9 / 24.1 / 32.2 / 40 m for classes 1-5. The class set in the map editor is used when a segment has one; otherwise the game's MOW class.
 [*]The joint pattern runs on across track segments, and every joint has its own fixed character.
 [*]Heavier axles hit harder and deeper; driven axles get a small boost.
 [*]The game's own joint clacks are muted.
@@ -44,7 +44,7 @@ To uninstall, delete the [b]DynamicTrackAcoustics[/b] folder. Your settings live
 [b]Switches[/b]
 [list]
 [*]Frog and heel impacts, frog louder.
-[*]Extra rattle on the diverging route.
+[*]Extra rattle on the diverging route (silent for now).
 [/list]
 
 [b]Bridges and tunnels[/b]
@@ -76,7 +76,7 @@ To uninstall, delete the [b]DynamicTrackAcoustics[/b] folder. Your settings live
 
 [b]Known limitations[/b]
 [list]
-[*]Rattle sounds are placeholders; the brake "settle clunk" at the stop is silent for now.
+[*]Rattle and the brake "settle clunk" at the stop are silent for now, until real recordings are found.
 [*]The tuning window is a simple overlay: clicks on it can also reach the game. It is easiest to use from the orbit camera.
 [*]Not yet tested in multiplayer or with the US (staggered joint) preset.
 [/list]
@@ -102,6 +102,41 @@ To uninstall, delete the [b]DynamicTrackAcoustics[/b] folder. Your settings live
 [*]No external mod loader needed. Harmony is included in the download.
 [*]Optional: to use per-segment track classes from the map editor, the map must store them with the map customizer's [b]startingClass[/b] field. Without it, the game's MOW track class is used.
 [/list]
+```
+
+## Changelog
+
+Nexus asks for the changelog one version at a time, one change per line, in plain text (no BBCode).
+
+Version 0.2.1
+```
+Rattle sounds removed for now: the synthetic placeholders are replaced by silence until real recordings are found.
+With the camera in a car, the next car's near truck (its two axles closest to you) is now cut less than the rest of that car. Adjustable in the cab mix section of the tuning window.
+Retuned defaults: longer rails on track classes 2-5 (18.9 / 24.1 / 32.2 / 40 m).
+```
+
+Version 0.2.0
+```
+Joint sounds now use three speed bands (low, mid, high) instead of two, each with its own samples.
+New low-speed joint sounds (clank, rattle, ring), a new mid-speed joint sound and a new frog sound at switches.
+Low and mid bands rise in pitch in steps as the train speeds up; both crossover speeds are adjustable.
+Masking: a loud impact now buries quieter impacts at the same moment and just after it, as the ear does.
+Realistic distance falloff for outside cameras: full volume up to 10 m, then 6 dB quieter per doubling of distance, fading out smoothly at the audible limit.
+New sliders in the tuning window (Ctrl+Shift+A) for the mid band, masking and full-volume distance.
+Added instructions.txt explaining every control of the tuning window.
+Retuned defaults: softer cab mix for neighbouring cars, audible range 176 m.
+Note: your old TrackAcoustics.settings.json is replaced by the new defaults when you install over 0.1.x. Keep a copy if you tuned it.
+```
+
+Version 0.1.1
+```
+Fixed a crash on world load (MissingMethodException in HarmonyLib.AccessTools.MethodDelegate) when another mod loaded an older Harmony first.
+Retuned defaults from in-game tuning.
+```
+
+Version 0.1.0
+```
+First release: per-axle rail joint, switch and low-speed brake sounds, bridges and tunnels, camera-aware mix and the in-game tuning window (Ctrl+Shift+A).
 ```
 
 ## Shout outs

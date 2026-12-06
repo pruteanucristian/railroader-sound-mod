@@ -9,7 +9,8 @@
   "InteriorMix": {
     "CurrentCarVolume": 1.0,
     "AdjacentCar1Volume": 0.318142444,
-    "AdjacentCar2Volume": 0.141053542
+    "AdjacentCar2Volume": 0.141053542,
+    "AdjacentNearEndCutFraction": 0.646464646
   },
   "LowSpeedBrakes": {
     "StopThresholdKmh": 0.15,
@@ -133,25 +134,25 @@
       "PitchJitter": 0.12
     },
     "2": {
-      "RailLengthM": 15.0,
+      "RailLengthM": 18.88889,
       "JointVolume": 1.0,
       "RattleChance": 0.6,
       "PitchJitter": 0.08
     },
     "3": {
-      "RailLengthM": 18.0,
+      "RailLengthM": 24.11111,
       "JointVolume": 0.85,
       "RattleChance": 0.35,
       "PitchJitter": 0.05
     },
     "4": {
-      "RailLengthM": 25.0,
+      "RailLengthM": 32.22222,
       "JointVolume": 0.7,
       "RattleChance": 0.15,
       "PitchJitter": 0.03
     },
     "5": {
-      "RailLengthM": 36.11111,
+      "RailLengthM": 40.0,
       "JointVolume": 0.6005,
       "RattleChance": 0.05,
       "PitchJitter": 0.02

@@ -197,7 +197,7 @@ namespace DynamicTrackAcoustics.Core
                 var car = cars[i];
                 if (car == null || car.Id == null) continue;
                 int offset = InteriorOffset(car, cameraCar);
-                ProcessAxles(car, camera, offset);
+                ProcessAxles(car, camera, offset, cameraCar);
                 ProcessBrakes(car, dt, camera, offset);
             }
 
@@ -206,16 +206,38 @@ namespace DynamicTrackAcoustics.Core
             Cleanup();
         }
 
+        // Axles of the adjacent car nearest the camera's car (its near truck, or its two nearest axles); -1 = none.
+        private int _nearA = -1, _nearB = -1;
+
+        /// <summary>
+        /// The near end of the adjacent car: its two axles nearest the camera's car (one for a car with fewer than four
+        /// axles). Measured to the camera car's centre, which is always nearer the coupled end.
+        /// </summary>
+        private void FindNearEndAxles(CarSnapshot car, CarSnapshot cameraCar)
+        {
+            _nearA = -1; _nearB = -1;
+            float dA = float.MaxValue, dB = float.MaxValue;
+            for (int i = 0; i < car.Axles.Count; i++)
+            {
+                float d = Vec3.Distance(car.Axles[i].WorldPosition, cameraCar.Position);
+                if (d < dA) { _nearB = _nearA; dB = dA; _nearA = i; dA = d; }
+                else if (d < dB) { _nearB = i; dB = d; }
+            }
+            if (car.Axles.Count < 4) _nearB = -1;
+        }
+
         private static int InteriorOffset(CarSnapshot car, CarSnapshot cameraCar)
         {
             if (cameraCar == null || car.TrainId == null || car.TrainId != cameraCar.TrainId) return -1;
             return Math.Abs(car.IndexInTrain - cameraCar.IndexInTrain);
         }
 
-        private void ProcessAxles(CarSnapshot car, CameraState camera, int offset)
+        private void ProcessAxles(CarSnapshot car, CameraState camera, int offset, CarSnapshot cameraCar)
         {
             int n = car.Axles.Count;
             if (n == 0) return;
+            if (offset == 1 && cameraCar != null) FindNearEndAxles(car, cameraCar);
+            else { _nearA = -1; _nearB = -1; }
             float speedKmh = Math.Abs(car.SpeedMps) * 3.6f;
             bool emit = speedKmh >= _s.Joints.MinSpeedKmh;
             float axleLoad = car.MassKg / n;
@@ -246,13 +268,14 @@ namespace DynamicTrackAcoustics.Core
                 var env = StructureAcoustics.For(
                     _track.GetStructure(axle.SegmentId, axle.DistanceAlongSegmentM, axle.WorldPosition), _s.Structures);
                 for (int c = 0; c < _crossings.Count; c++)
-                    PlayImpact(car, axle, i == leading, profile, layout, env, _crossings[c], speedKmh, axleLoad, camera, offset);
+                    PlayImpact(car, axle, i == leading, profile, layout, env, _crossings[c], speedKmh, axleLoad, camera, offset,
+                        i == _nearA || i == _nearB);
             }
         }
 
         private void PlayImpact(CarSnapshot car, AxleSnapshot axle, bool leadingAxle, TrackClassProfile profile,
             JointLayout layout, EnvironmentEffect env, Crossing crossing, float speedKmh, float axleLoadKg,
-            CameraState camera, int offset)
+            CameraState camera, int offset, bool nearEnd)
         {
             var js = _s.Joints;
             bool high = speedKmh >= js.HighBankSpeedKmh;
@@ -273,7 +296,7 @@ namespace DynamicTrackAcoustics.Core
             float pitch = bankPitch * loadPitch * (1f + profile.PitchJitter * JointHash.Signed(crossing.Hash, HashSalt.Pitch)) * env.PitchMul;
 
             TryPlay(category, crossing.Hash, HashSalt.Variant, volume, pitch, axle.WorldPosition, SourceAnchor.TrackFixed,
-                car.Id, env, camera, offset);
+                car.Id, env, camera, offset, nearEnd ? _s.InteriorMix.AdjacentNearEndCutFraction : 1f);
 
             // Rigging rattle: once per car per joint (leading axle), decided by the joint's deterministic hash.
             if (!leadingAxle || crossing.Kind == CrossingKind.Heel) return;
@@ -397,13 +420,14 @@ namespace DynamicTrackAcoustics.Core
         }
 
         private void TryPlay(SoundCategory category, uint hash, uint variantSalt, float volume, float pitch, Vec3 position,
-            SourceAnchor anchor, string carId, EnvironmentEffect env, CameraState camera, int offset)
+            SourceAnchor anchor, string carId, EnvironmentEffect env, CameraState camera, int offset, float cutFraction = 1f)
         {
             int variants = _bank.VariantCount(category);
             if (variants <= 0) return;
 
             var routing = CameraRouter.Route(camera, anchor, position, offset, _s);
             if (!routing.Audible) return;
+            if (camera.Mode == CameraMode.Interior && cutFraction != 1f) routing.Gain = CameraRouter.PartialCut(routing.Gain, cutFraction);
             float finalVolume = volume * routing.Gain;
             if (finalVolume < 0.001f) return;
 

@@ -55,6 +55,15 @@ namespace DynamicTrackAcoustics.Core
             return cameraMoves ? 0f : r.DopplerCarAttachedTrackside;
         }
 
+        /// <summary>
+        /// Applies only a fraction of a gain's cut, in dB: PartialCut(0.355 (-9 dB), 1/3) = 0.708 (-3 dB).
+        /// </summary>
+        public static float PartialCut(float gain, float fraction)
+        {
+            if (gain <= 0f) return 0f;
+            return (float)System.Math.Pow(gain, fraction < 0f ? 0f : fraction);
+        }
+
         /// <param name="interiorCarOffset">Absolute index difference to the camera's car within the camera's train,
         /// or -1 if the source car is not in that train. Only used in Interior mode.</param>
         public static Routing Route(CameraState camera, SourceAnchor anchor, Vec3 sourcePosition, int interiorCarOffset,

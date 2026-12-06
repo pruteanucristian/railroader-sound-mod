@@ -112,6 +112,8 @@ namespace DynamicTrackAcoustics.Unity
                 var m = s.InteriorMix;
                 m.CurrentCarVolume = Slider("Own car / loco", m.CurrentCarVolume, 0f, 1f, Gain(m.CurrentCarVolume));
                 m.AdjacentCar1Volume = Slider("Next car", m.AdjacentCar1Volume, 0f, 1f, Gain(m.AdjacentCar1Volume));
+                m.AdjacentNearEndCutFraction = Slider("  next car's near truck: share of the cut", m.AdjacentNearEndCutFraction, 0f, 1f,
+                    F(m.AdjacentNearEndCutFraction * 100f, "0") + "% = " + F(20f * (float)Math.Log10(Math.Max(1e-4f, CameraRouter.PartialCut(m.AdjacentCar1Volume, m.AdjacentNearEndCutFraction))), "0.0") + " dB");
                 m.AdjacentCar2Volume = Slider("Second car away", m.AdjacentCar2Volume, 0f, 1f, Gain(m.AdjacentCar2Volume));
                 s.Routing.AudibleCutoffM = Slider("Outside cameras: audible up to", s.Routing.AudibleCutoffM, 20f, 300f, F(s.Routing.AudibleCutoffM, "0") + " m");
                 s.Routing.FullVolumeDistanceM = Slider("Outside cameras: full volume up to", s.Routing.FullVolumeDistanceM, 0.5f, 40f,

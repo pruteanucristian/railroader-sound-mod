@@ -61,7 +61,7 @@ adding files changes which joint gets which sample.
 | --- | --- |
 | `Joint_Low` / `Joint_Mid` / `Joint_High` | One-shots 0.15-0.7 s: below 15 mph / up to 31 mph / above (`MidBankSpeedKmh`, `HighBankSpeedKmh`) |
 | `Switch_Low` / `Switch_High` | Frog and heel one-shots |
-| `Rattle/Empty` / `Rattle/Loaded` | Rigging rattle one-shots 0.3-0.7 s |
+| `Rattle/Empty` / `Rattle/Loaded` | Rigging rattle one-shots 0.3-0.7 s (currently silent files until real recordings are found) |
 | `Brakes/Loop_15-10` | Seamless loop: braking between 15 and 10 km/h |
 | `Brakes/Loop_10-6` | Seamless loop: 10 to 6 km/h |
 | `Brakes/Loop_6-3` | Seamless loop: 6 to 3 km/h |
@@ -79,10 +79,9 @@ it stays on one recording for the whole stop.
 The brake loops are cut from freesound recordings (621089, 737335) and the joint one-shots come from `review/Joint`
 (freesound 100264 and 872008, plus two custom cuts); licences still to be checked before a public release.
 `Joint_Low` holds the three own `low_*` recordings, `Joint_Mid` `soller_021.27s` and the own `mid_hi`, `Joint_High`
-`cust1-hi`, `cust2-hi` and the 8 `dart_*` cuts, and both switch folders `bxl_020.71s` and the own `frog` (the frog plays 1.3x louder than a joint). The `ph_*.wav` files are
-synthesised **placeholders** for rattle (6 files, made by `build/generate_placeholders.py`, needs numpy; the output is
-identical on every run). They let the mod be tested end to end. To use real recordings, put them
-in the same folders and delete the `ph_*` files.
+`cust1-hi`, `cust2-hi` and the 8 `dart_*` cuts, and both switch folders `bxl_020.71s` and the own `frog` (the frog plays 1.3x louder than a joint). The rattle folders
+hold one silent file each, so rattle is inaudible for now. To use real recordings, put them in the same folders and
+delete the `silent_*` files.
 
 ### Porting to another game or to the base game
 

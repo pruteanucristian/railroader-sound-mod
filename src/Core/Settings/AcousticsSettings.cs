@@ -39,6 +39,11 @@ namespace DynamicTrackAcoustics.Core
         public float AdjacentCar1Volume { get; set; } = 0.15f;
         /// <summary>Second car away: 0.04 = -28 dB. Cars farther away are silent.</summary>
         public float AdjacentCar2Volume { get; set; } = 0.04f;
+        /// <summary>
+        /// The next car's near truck (or its two nearest axles) gets only this fraction of the next car's cut, in dB:
+        /// 1/3 turns -9 dB into -3 dB. 1 = same as the rest of the car.
+        /// </summary>
+        public float AdjacentNearEndCutFraction { get; set; } = 1f / 3f;
     }
 
     /// <summary>
@@ -372,6 +377,7 @@ namespace DynamicTrackAcoustics.Core
             if (Joints.USRailLengthM < 2f) Joints.USRailLengthM = 11.8872f;
             if (Joints.ReferenceAxleLoadKg < 100f) Joints.ReferenceAxleLoadKg = 15000f;
             if (Routing.AudibleCutoffM < 1f) Routing.AudibleCutoffM = 1f;
+            InteriorMix.AdjacentNearEndCutFraction = Clamp(InteriorMix.AdjacentNearEndCutFraction, 0f, 1f);
             Routing.FullVolumeDistanceM = Clamp(Routing.FullVolumeDistanceM, 0.5f, 100f);
             return this;
         }

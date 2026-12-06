@@ -5,6 +5,9 @@ Synthesised (no recordings), deterministic (fixed seed), Mono / 44.1 kHz / 16-bi
 mod/Sounds/<category>/ph_*.wav. They exist so the mod can be tested end to end before real recordings are made;
 replace them by dropping real samples in the same folders and deleting the ph_* files.
 
+Every category now holds real recordings or a silent file, so main() currently writes nothing; the synthesisers are
+kept for reference and for future placeholders.
+
     python build/generate_placeholders.py          (needs numpy)
 """
 import os
@@ -193,8 +196,10 @@ def main():
         # Switch_Low / Switch_High hold the bxl_* recordings; the synthetic switches are generated and thrown away.
         switch(True)
         switch(False)
-        write("Rattle/Empty", f"ph_rattle_empty_{i + 1:02}.wav", rattle(False), -6)
-        write("Rattle/Loaded", f"ph_rattle_loaded_{i + 1:02}.wav", rattle(True), -6)
+        # Rattle/Empty and Rattle/Loaded hold silent files until real recordings are found; the synthetic rattles are
+        # generated and thrown away.
+        rattle(False)
+        rattle(True)
     for i in range(2):
         # The brake loops (Brakes/Loop_*) come from real recordings, and Brakes/Settle_Clunk holds a silent file until
         # a real clunk is found. The synthetic ones are still generated, and thrown away, so the random stream and

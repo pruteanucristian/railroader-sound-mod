@@ -1,4 +1,4 @@
-# Dynamic Track & Brake Acoustics: v0.2.0
+# Dynamic Track & Brake Acoustics: v0.2.1
 
 Rail joint, switch and low-speed brake sounds for Railroader. Every sound is driven by what is actually happening on the track: which axle hits which joint, the track class under it, the car's speed and weight, bridges and tunnels, and where your camera is.
 
@@ -6,7 +6,7 @@ Rail joint, switch and low-speed brake sounds for Railroader. Every sound is dri
 
 ### Rail joints, per axle
 - Every axle of every car within 300 m of the camera clacks at every rail joint. Axle positions come from the real car geometry: the trucks, or every wheelset of a steam locomotive. A 4-axle car gives the familiar "ta-dum … ta-dum".
-- Rail length follows the track class: 12.5 / 15 / 18 / 25 / 36 m for classes 1–5.
+- Rail length follows the track class: 12.5 / 18.9 / 24.1 / 32.2 / 40 m for classes 1–5.
   - The class set in the map editor is used when a segment has one. Otherwise the game's MOW class is used.
 - The joint pattern runs on across track segments. Joints do not restart at every segment.
 - Each joint has its own fixed character. It always sounds the same, for every axle and every pass.
@@ -20,7 +20,7 @@ Rail joint, switch and low-speed brake sounds for Railroader. Every sound is dri
 
 ### Switches
 - Frog and heel impacts, with the frog louder.
-- Extra rattle when running through the diverging route.
+- Extra rattle when running through the diverging route (silent for now, see Known issues).
 
 ### Bridges and tunnels
 - Every bridge is +3 dB with a small reverb. Steel bridges are also slightly pitched down.
@@ -58,7 +58,7 @@ Requires Railroader 0.6 or newer. No external mod loader is needed.
 Everything in the tuning window is also in `TrackAcoustics.settings.json` in the mod folder. Your in-game volume slider for **Wheels** controls these sounds too.
 
 ## Known limitations
-- The rattle sounds are placeholders, and the brake "settle clunk" at the stop is silent for now.
+- Rattle and the brake "settle clunk" at the stop are silent for now, until real recordings are found.
 - The tuning window is a simple overlay. Clicks on it can also reach the game (for example, rotating the camera). It is easiest to use from the orbit camera.
 - Map editor classes are read from the map customizer's `startingClass` field. Maps without it use the MOW class.
 - Not yet tested in multiplayer or with the US (staggered joint) preset.

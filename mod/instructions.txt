@@ -54,7 +54,9 @@ The joint sound comes from three sample banks, chosen by speed:
 Driven axle boost           Driven axles (locomotive drivers) hit this much harder.
 Frog volume                 Level of the frog impact at switches.
 Heel volume                 Level of the heel impact at switches.
-Rattle volume               Level of the rigging rattle after a joint.
+Rattle volume               Level of the rigging rattle after a joint. The rattle
+                            samples are silent for now, so this has no audible
+                            effect until real recordings are added.
 Rattle boost, diverging route
                             Extra rattle when running through the diverging
                             route of a switch.
@@ -78,6 +80,11 @@ When the camera is inside a cab or on a car, distance does not matter. The
 level depends only on which car it is:
   Own car / loco            The car you are in.
   Next car                  The cars directly in front of and behind you.
+    next car's near truck: share of the cut
+                            The truck of the next car closest to you (or its
+                            two nearest axles) is cut by only this share of the
+                            "Next car" reduction, in dB. 33% turns -9 dB into
+                            -3 dB. 100% = same as the rest of that car.
   Second car away           The cars two places away. Cars further away are
                             silent.
 

@@ -294,6 +294,36 @@ namespace DynamicTrackAcoustics.Tests
         }
 
         [Fact]
+        public static void Next_cars_near_truck_gets_a_third_of_its_cut()
+        {
+            Assert.Near(-3f, 20f * (float)System.Math.Log10(CameraRouter.PartialCut(0.3548f, 1f / 3f)), 0.01f, "-9 dB -> -3 dB");
+
+            var settings = new AcousticsSettings();
+            settings.Masking.Enabled = false;
+            settings.InteriorMix.AdjacentCar1Volume = 0.3548f; // -9 dB
+            var rig = new Rig(settings);
+            var mine = Car("mine", 40f, 10f, 0f, "A", 0);
+            var next = Car("next", 26f, 10f, 0f, "A", 1); // coupled behind: its axles 0 and 1 face my car
+            rig.Trains.Cars.Add(mine);
+            rig.Trains.Cars.Add(next);
+            rig.Camera.State = new CameraState { Mode = CameraMode.Interior, Position = new Vec3(34f, 0f, 0f), CurrentCarId = "mine" };
+            for (int i = 0; i <= 200; i++)
+            {
+                Place(mine, 40f + i * 0.2f, 0f);
+                Place(next, 26f + i * 0.2f, 0f);
+                rig.Engine.Update(0.02f);
+            }
+            // Joint at 48 m: every axle of the next car crosses it.
+            var at48 = rig.Output.OneShots.Where(o => o.Request.CarId == "next" && Impacts.Contains(o.Request.Category)
+                                                     && System.Math.Abs(o.Request.Position.X - 48f) < 0.3f).ToList();
+            Assert.Equal(4, at48.Count);
+            // Order of crossing: near truck (axles 0, 1) first, then the far truck.
+            float near = (at48[0].Request.Volume + at48[1].Request.Volume) / 2f;
+            float far = (at48[2].Request.Volume + at48[3].Request.Volume) / 2f;
+            Assert.Near(6f, 20f * (float)System.Math.Log10(near / far), 0.05f, "near truck is 6 dB louder (-3 dB instead of -9 dB)");
+        }
+
+        [Fact]
         public static void Joint_budget_keeps_the_nearest_sixteen()
         {
             var rig = new Rig();

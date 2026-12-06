@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 (2026-12-06)
+
+- **Rattle removed for now:** the synthetic rattle placeholders are replaced by silent files until real recordings
+  are found.
+- **Cab mix:** with the camera in a car, the next car's near truck (its two axles closest to you) gets only part of
+  that car's level cut, in dB (shipped share 65%, so about -6.4 dB instead of -10 dB). Adjustable.
+- **Retuned defaults** from in-game tuning: rail length 18.9 / 24.1 / 32.2 / 40 m on track classes 2-5.
+
 ## 0.2.0 (2026-12-06)
 
 - **Three joint speed bands:** Joint_Low, the new Joint_Mid and Joint_High, with two crossover sliders.
