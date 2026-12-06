@@ -1,0 +1,140 @@
+DYNAMIC TRACK & BRAKE ACOUSTICS - SOUND PROFILE CONTROLS
+=========================================================
+
+Press Ctrl+Shift+A in game to open or close the tuning window.
+Every slider changes the sound immediately. Nothing is kept until you press
+"Save to settings file".
+
+Buttons at the bottom
+  Save to settings file  Writes all values to TrackAcoustics.settings.json in the
+                         mod folder. They load again on the next start.
+  Reload file            Throws away unsaved changes and reloads the file.
+  Defaults               Loads the built-in defaults. Press Save to keep them.
+  Close                  Hides the window (Ctrl+Shift+A also does this).
+
+Tip: the window is a simple overlay, so clicks can also reach the game. It is
+easiest to use from the orbit camera.
+
+Mute the game's own joint clacks
+  On: only this mod's joint sounds are heard. Off: both play together.
+
+
+JOINTS
+------
+Per-joint level variation   Each rail joint gets a fixed level, louder or quieter
+                            by up to this much. Higher values sound less uniform.
+Level drop with speed       The joints get this many dB quieter between the two
+                            speeds below, so fast running sounds like a rhythm and
+                            not like hammering.
+  drop starts at / full drop at
+                            Speed range of that level drop.
+
+The joint sound comes from three sample banks, chosen by speed:
+
+  Low band (Joint_Low)      From standstill up to the mid crossover.
+    auto-pitch starts at    The pitch stays steady up to this speed...
+    pitch (steady)          ...at this pitch (1.00 = original sample).
+    max pitch               ...then rises in steps to this pitch, reached just
+                            before the mid crossover.
+    pitch steps             Number of pitch steps on the way up.
+
+  Mid band (Joint_Mid)      From the mid crossover up to the high crossover.
+    crossover to Joint_Mid  Speed where the mid samples take over.
+    pitch at crossover      Pitch of the first step of the mid band.
+    max pitch               Pitch reached just before the high crossover.
+    pitch steps             Number of pitch steps in the mid band.
+
+  High band (Joint_High)    From the high crossover upwards.
+    crossover to Joint_High Speed where the high-speed samples take over.
+    pitch                   Fixed pitch of the high-speed samples.
+
+  If the mid crossover is at or above the high crossover, the mid band never
+  plays. The window shows a note when that happens.
+
+Driven axle boost           Driven axles (locomotive drivers) hit this much harder.
+Frog volume                 Level of the frog impact at switches.
+Heel volume                 Level of the heel impact at switches.
+Rattle volume               Level of the rigging rattle after a joint.
+Rattle boost, diverging route
+                            Extra rattle when running through the diverging
+                            route of a switch.
+No joints below             Below this speed no joint sounds are made.
+
+
+TRACK CLASSES
+-------------
+One group per track class 1-5. The class comes from the map editor when a
+segment has one, otherwise from the game's MOW track class.
+  rail length               Distance between joints, in metres.
+  joint volume              Level of the joints on this class.
+  pitch variation           Each joint gets a fixed pitch, higher or lower by up
+                            to this much.
+  rattle chance             Share of joints that also make a rattle.
+
+
+CAB MIX (CAMERA IN A CAR)
+-------------------------
+When the camera is inside a cab or on a car, distance does not matter. The
+level depends only on which car it is:
+  Own car / loco            The car you are in.
+  Next car                  The cars directly in front of and behind you.
+  Second car away           The cars two places away. Cars further away are
+                            silent.
+
+Outside cameras (orbit and trackside) use 3D sound:
+  audible up to             Nothing is heard beyond this distance. The sound
+                            fades out smoothly over the last 20% of it.
+  full volume up to         Full volume up to this distance, then 6 dB quieter
+                            every time the distance doubles (as in the open
+                            air). Raise it if trains sound too quiet from the
+                            orbit camera.
+
+
+MASKING (LOUD SOUNDS BURY QUIETER ONES)
+---------------------------------------
+A loud impact makes quieter impacts at the same moment, or just after it,
+harder to hear, as the ear does.
+  Enabled                   Turns masking on or off.
+  Masked when quieter by more than
+                            A sound is untouched while it is within this many dB
+                            of the loudest sound.
+  Masked sounds lose up to  How much quieter a masked sound gets (reached 6 dB
+                            past the threshold above).
+  Masking lasts             How long a loud impact keeps masking (the time its
+                            masking falls by 20 dB).
+
+
+BRIDGES AND TUNNELS
+-------------------
+Bridge volume               Level boost on every bridge.
+Steel bridge pitch          Steel bridges sound lower (below 1.00) or higher.
+Bridge reverb length / level
+                            The short reverb added on bridges.
+Tunnel volume               Level in tunnels.
+Tunnel low-pass             Tunnels cut the treble above this frequency.
+Tunnel reverb length        The longer, darker tunnel reverb.
+
+
+LOW-SPEED BRAKES
+----------------
+Fade out over the last      The brake squeal fades out over this many metres
+                            before the stop.
+Sudden stop release         If the train stops sooner than expected, what is
+                            left of the fade runs out in this time.
+Fade in over                The squeal fades in over this speed range above the
+                            first brake band.
+Full volume at cylinder     Brake cylinder pressure that gives full squeal
+                            volume. Lower pressure is quieter.
+Band volumes                Level of each speed band (15-10, 10-6, 6-3 km/h, and
+                            3 km/h to the stop).
+
+
+DEBUG
+-----
+DebugJoints                 Writes joint crossings, measured joint spacing and
+                            timing to Player.log. Takes effect on the next world
+                            load. Leave it off for normal play.
+
+
+All values are also in TrackAcoustics.settings.json and can be edited there
+while the game is closed.

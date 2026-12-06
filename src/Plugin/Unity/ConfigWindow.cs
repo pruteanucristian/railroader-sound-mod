@@ -23,7 +23,7 @@ namespace DynamicTrackAcoustics.Unity
         private string _status = "";
         private bool _railsChanged;
 
-        private bool _showJoints = true, _showClasses = true, _showMix = true, _showStructures, _showBrakes, _showDebug;
+        private bool _showJoints = true, _showClasses = true, _showMix = true, _showMasking = true, _showStructures, _showBrakes, _showDebug;
 
         /// <summary>Called when the rail lengths change: forget the axles' joint positions (no burst of clacks).</summary>
         public Action ResetTracking;
@@ -67,14 +67,23 @@ namespace DynamicTrackAcoustics.Unity
                 j.SpeedAttenuationDb = Slider("Level drop with speed", j.SpeedAttenuationDb, 0f, 20f, F(j.SpeedAttenuationDb, "0.0") + " dB");
                 j.SpeedAttenuationStartKmh = Slider("  drop starts at", j.SpeedAttenuationStartKmh, 0f, 100f, Speed(j.SpeedAttenuationStartKmh));
                 j.SpeedAttenuationEndKmh = Slider("  full drop at", j.SpeedAttenuationEndKmh, 0f, 140f, Speed(j.SpeedAttenuationEndKmh));
-                j.HighBankSpeedKmh = Slider("Crossover to Joint_High", j.HighBankSpeedKmh, 0f, 80f, Speed(j.HighBankSpeedKmh));
-                j.AutoPitchStartKmh = Slider("Auto-pitch starts at", j.AutoPitchStartKmh, 0f, 60f, Speed(j.AutoPitchStartKmh));
-                j.LowBankPitch = Slider("Low samples pitch (steady)", j.LowBankPitch, 0.5f, 2f, Pitch(j.LowBankPitch));
-                j.AutoPitchMax = Slider("Max pitch (at crossover)", j.AutoPitchMax, 0.5f, 2f, Pitch(j.AutoPitchMax));
-                j.AutoPitchSteps = (int)Math.Round(Slider("Pitch steps", j.AutoPitchSteps, 1f, 16f, j.AutoPitchSteps.ToString(CultureInfo.InvariantCulture)));
-                j.HighBankPitch = Slider("Joint_High pitch", j.HighBankPitch, 0.5f, 2f, Pitch(j.HighBankPitch));
-                if (j.AutoPitchStartKmh >= j.HighBankSpeedKmh)
-                    GUILayout.Label("  (auto-pitch start is at or above the crossover: no pitch steps)");
+                GUILayout.Label("Low band (Joint_Low)");
+                j.AutoPitchStartKmh = Slider("  auto-pitch starts at", j.AutoPitchStartKmh, 0f, 60f, Speed(j.AutoPitchStartKmh));
+                j.LowBankPitch = Slider("  pitch (steady)", j.LowBankPitch, 0.5f, 2f, Pitch(j.LowBankPitch));
+                j.AutoPitchMax = Slider("  max pitch (at mid crossover)", j.AutoPitchMax, 0.5f, 2f, Pitch(j.AutoPitchMax));
+                j.AutoPitchSteps = (int)Math.Round(Slider("  pitch steps", j.AutoPitchSteps, 1f, 16f, j.AutoPitchSteps.ToString(CultureInfo.InvariantCulture)));
+                if (j.AutoPitchStartKmh >= j.MidBankSpeedKmh)
+                    GUILayout.Label("  (auto-pitch start is at or above the mid crossover: no pitch steps)");
+                GUILayout.Label("Mid band (Joint_Mid)");
+                j.MidBankSpeedKmh = Slider("  crossover to Joint_Mid", j.MidBankSpeedKmh, 0f, 80f, Speed(j.MidBankSpeedKmh));
+                j.MidBankPitch = Slider("  pitch at crossover", j.MidBankPitch, 0.5f, 2f, Pitch(j.MidBankPitch));
+                j.MidAutoPitchMax = Slider("  max pitch (at high crossover)", j.MidAutoPitchMax, 0.5f, 2f, Pitch(j.MidAutoPitchMax));
+                j.MidAutoPitchSteps = (int)Math.Round(Slider("  pitch steps", j.MidAutoPitchSteps, 1f, 16f, j.MidAutoPitchSteps.ToString(CultureInfo.InvariantCulture)));
+                GUILayout.Label("High band (Joint_High)");
+                j.HighBankSpeedKmh = Slider("  crossover to Joint_High", j.HighBankSpeedKmh, 0f, 120f, Speed(j.HighBankSpeedKmh));
+                j.HighBankPitch = Slider("  pitch", j.HighBankPitch, 0.5f, 2f, Pitch(j.HighBankPitch));
+                if (j.MidBankSpeedKmh >= j.HighBankSpeedKmh)
+                    GUILayout.Label("  (mid crossover is at the high crossover: Joint_Mid never plays)");
                 j.DrivenAxleVolumeBoost = Slider("Driven axle boost", j.DrivenAxleVolumeBoost, 0f, 1f, "+" + F(j.DrivenAxleVolumeBoost * 100f, "0") + "%");
                 j.FrogVolume = Slider("Frog volume", j.FrogVolume, 0f, 3f, Gain(j.FrogVolume));
                 j.HeelVolume = Slider("Heel volume", j.HeelVolume, 0f, 3f, Gain(j.HeelVolume));
@@ -105,6 +114,17 @@ namespace DynamicTrackAcoustics.Unity
                 m.AdjacentCar1Volume = Slider("Next car", m.AdjacentCar1Volume, 0f, 1f, Gain(m.AdjacentCar1Volume));
                 m.AdjacentCar2Volume = Slider("Second car away", m.AdjacentCar2Volume, 0f, 1f, Gain(m.AdjacentCar2Volume));
                 s.Routing.AudibleCutoffM = Slider("Outside cameras: audible up to", s.Routing.AudibleCutoffM, 20f, 300f, F(s.Routing.AudibleCutoffM, "0") + " m");
+                s.Routing.FullVolumeDistanceM = Slider("Outside cameras: full volume up to", s.Routing.FullVolumeDistanceM, 0.5f, 40f,
+                    F(s.Routing.FullVolumeDistanceM, "0.0") + " m (then -6 dB per doubling)");
+            }
+
+            if (Section("Masking (loud sounds bury quieter ones)", ref _showMasking))
+            {
+                var k = s.Masking;
+                k.Enabled = GUILayout.Toggle(k.Enabled, " Enabled");
+                k.ThresholdDb = Slider("Masked when quieter by more than", k.ThresholdDb, 0f, 30f, F(k.ThresholdDb, "0.0") + " dB");
+                k.ReductionDb = Slider("Masked sounds lose up to", k.ReductionDb, 0f, 40f, F(k.ReductionDb, "0.0") + " dB");
+                k.ReleaseSeconds = Slider("Masking lasts (20 dB fall)", k.ReleaseSeconds, 0.01f, 0.5f, F(k.ReleaseSeconds * 1000f, "0") + " ms");
             }
 
             if (Section("Bridges and tunnels", ref _showStructures))

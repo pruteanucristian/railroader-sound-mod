@@ -24,6 +24,7 @@ namespace DynamicTrackAcoustics.Core
         /// <summary>0 = 2D (interior mix), 1 = fully 3D.</summary>
         public float SpatialBlend;
         public float MaxDistance;
+        public float FullVolumeDistance;
     }
 
     /// <summary>State of one brake voice: one loop per <see cref="BrakeLayer"/> on the same car.</summary>
@@ -37,5 +38,6 @@ namespace DynamicTrackAcoustics.Core
         public float Doppler;
         public float SpatialBlend;
         public float MaxDistance;
+        public float FullVolumeDistance;
     }
 }

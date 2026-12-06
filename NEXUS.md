@@ -1,4 +1,4 @@
-# Nexus Mods page: Dynamic Track & Brake Acoustics v0.1.1
+# Nexus Mods page: Dynamic Track & Brake Acoustics v0.2.0
 
 Paste each block into the matching field. The blocks use BBCode, which Nexus renders.
 
@@ -36,8 +36,8 @@ To uninstall, delete the [b]DynamicTrackAcoustics[/b] folder. Your settings live
 
 [b]Speed-dependent sound[/b]
 [list]
-[*]Low speed: soft joint samples, pitch steady up to about 4 mph, then rising in 10 steps up to the crossover speed (31 mph).
-[*]Above the crossover: sharper high-speed joint samples.
+[*]Three speed bands, each with its own samples: low (up to 12 mph), mid (12-31 mph) and high (above 31 mph).
+[*]Masking: a loud impact buries quieter ones at the same moment and just after it, as the ear does.
 [*]The joint level drops 2 dB between 20 and 35 mph, so fast running becomes a rhythm, not hammering.
 [/list]
 
@@ -64,11 +64,11 @@ To uninstall, delete the [b]DynamicTrackAcoustics[/b] folder. Your settings live
 [b]Camera-aware mix[/b]
 [list]
 [*]In the cab or on a car: your own car is loudest, the next two cars much quieter, the rest of the train silent.
-[*]Orbit and trackside cameras: full 3D sound out to 100 m, with Doppler.
+[*]Orbit and trackside cameras: 3D sound with Doppler. Full volume up to 10 m, then -6 dB per doubling of distance, fading out smoothly at the audible limit.
 [*]The game's [b]Wheels[/b] volume slider controls these sounds.
 [/list]
 
-[b]In-game tuning window: Ctrl+Shift+A[/b]
+[b]In-game tuning window: Ctrl+Shift+A[/b] (every control is explained in [b]instructions.txt[/b])
 [list]
 [*]Live sliders: rail length, joint volume, pitch variation and rattle per class; level variation and speed level drop; crossover, auto-pitch start, max pitch and pitch steps; frog, heel and rattle volume; cab mix; bridge and tunnel effects; brake fades.
 [*]Save, Reload and Defaults buttons. Everything is also in [b]TrackAcoustics.settings.json[/b].
@@ -108,7 +108,7 @@ To uninstall, delete the [b]DynamicTrackAcoustics[/b] folder. Your settings live
 
 ```
 [list]
-[*]The freesound.org recordists whose recordings became the joint and brake sounds: [b]2hear[/b], [b]keng-wai-chane-chick-te[/b], [b]Tomas_Mulcahy[/b], [b]ozvuk[/b] and [b]LG[/b]. Full credits and licences in CREDITS.md.
+[*]The freesound.org recordists whose recordings became the joint and brake sounds: [b]2hear[/b], [b]keng-wai-chane-chick-te[/b], [b]Tomas_Mulcahy[/b], [b]ozvuk[/b] and [b]LG[/b]. and licences in CREDITS.md.
 [*]Giraffe Lab, for Railroader and its native modding support.
 [*]traincody, whose map customizer stores the per-segment track classes this mod reads.
 [*]Andreas Pardeike, for Harmony.

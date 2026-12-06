@@ -58,6 +58,8 @@ namespace DynamicTrackAcoustics.Core
         public int OneShotsPlayed { get; private set; }
         /// <summary>Diagnostics: one-shots dropped by the voice budget since start.</summary>
         public int OneShotsDropped { get; private set; }
+        /// <summary>One-shots attenuated (or dropped as inaudible) by masking.</summary>
+        public int OneShotsMasked { get; private set; }
         public int ActiveOneShotVoices => _oneShots.ActiveCount;
 
         /// <summary>Receives the DebugJoints lines (null = no debug output).</summary>
@@ -199,6 +201,7 @@ namespace DynamicTrackAcoustics.Core
                 ProcessBrakes(car, dt, camera, offset);
             }
 
+            FlushOneShots(dt);
             UpdateBrakeLoops();
             Cleanup();
         }
@@ -255,7 +258,7 @@ namespace DynamicTrackAcoustics.Core
             bool high = speedKmh >= js.HighBankSpeedKmh;
             SoundCategory category = crossing.IsSwitch
                 ? (high ? SoundCategory.SwitchHigh : SoundCategory.SwitchLow)
-                : (high ? SoundCategory.JointHigh : SoundCategory.JointLow);
+                : JointBank(speedKmh, js);
             float bankPitch = crossing.IsSwitch ? 1f : JointBankPitch(speedKmh, js);
 
             float loadVolume, loadPitch;
@@ -283,20 +286,46 @@ namespace DynamicTrackAcoustics.Core
                 car.Id, env, camera, offset);
         }
 
+        /// <summary>Joint bank for a speed: Joint_Low below MidBankSpeedKmh, Joint_Mid up to HighBankSpeedKmh, then Joint_High.</summary>
+        public static SoundCategory JointBank(float speedKmh, JointSettings js)
+        {
+            if (speedKmh >= js.HighBankSpeedKmh) return SoundCategory.JointHigh;
+            if (speedKmh >= js.MidBankSpeedKmh) return SoundCategory.JointMid;
+            return SoundCategory.JointLow;
+        }
+
         /// <summary>
-        /// Playback pitch of the joint bank. Joint_Low: LowBankPitch up to AutoPitchStartKmh, then AutoPitchSteps equal
-        /// steps (equal in semitones) between there and the crossover, the last one at AutoPitchMax. Joint_High (at and
-        /// above the crossover, HighBankSpeedKmh): HighBankPitch.
+        /// Playback pitch of the joint bank. Each of the two lower bands rises in steps (equal in semitones) up to its
+        /// crossover, where the next band takes over:
+        /// Joint_Low: LowBankPitch up to AutoPitchStartKmh, then AutoPitchSteps steps up to AutoPitchMax in the last
+        /// step before MidBankSpeedKmh.
+        /// Joint_Mid: MidBankPitch from MidBankSpeedKmh, then MidAutoPitchSteps steps up to MidAutoPitchMax in the
+        /// last step before HighBankSpeedKmh.
+        /// Joint_High: HighBankPitch.
         /// </summary>
         public static float JointBankPitch(float speedKmh, JointSettings js)
         {
             if (speedKmh >= js.HighBankSpeedKmh) return js.HighBankPitch;
-            float start = js.AutoPitchStartKmh;
-            float span = js.HighBankSpeedKmh - start;
-            if (speedKmh <= start || span <= 0f) return js.LowBankPitch;
-            int steps = Math.Max(1, js.AutoPitchSteps);
-            int step = Math.Min(steps, (int)((speedKmh - start) / span * steps) + 1);
-            return js.LowBankPitch * (float)Math.Pow(js.AutoPitchMax / js.LowBankPitch, step / (double)steps);
+            if (speedKmh >= js.MidBankSpeedKmh)
+                return Stepped(speedKmh, js.MidBankSpeedKmh, js.HighBankSpeedKmh, js.MidBankPitch, js.MidAutoPitchMax,
+                    js.MidAutoPitchSteps, startsAtBase: true);
+            return Stepped(speedKmh, js.AutoPitchStartKmh, js.MidBankSpeedKmh, js.LowBankPitch, js.AutoPitchMax,
+                js.AutoPitchSteps, startsAtBase: false);
+        }
+
+        /// <summary>
+        /// Pitch in equal steps from start to end. startsAtBase: the first step is at basePitch (a band entered at its
+        /// crossover); otherwise basePitch holds up to start and the first step is already above it.
+        /// </summary>
+        private static float Stepped(float speedKmh, float start, float end, float basePitch, float maxPitch, int steps,
+            bool startsAtBase)
+        {
+            float span = end - start;
+            if (speedKmh <= start || span <= 0f) return basePitch;
+            steps = Math.Max(1, steps);
+            int step = Math.Min(steps, (int)((speedKmh - start) / span * steps) + 1); // 1..steps
+            double t = startsAtBase ? (steps == 1 ? 1.0 : (step - 1) / (double)(steps - 1)) : step / (double)steps;
+            return basePitch * (float)Math.Pow(maxPitch / basePitch, t);
         }
 
         private void ProcessBrakes(CarSnapshot car, float dt, CameraState camera, int offset)
@@ -360,7 +389,8 @@ namespace DynamicTrackAcoustics.Core
                     Environment = bt.Environment,
                     Doppler = bt.Routing.Doppler,
                     SpatialBlend = bt.Routing.SpatialBlend,
-                    MaxDistance = bt.Routing.MaxDistance
+                    MaxDistance = bt.Routing.MaxDistance,
+                    FullVolumeDistance = bt.Routing.FullVolumeDistance
                 });
                 _activeBrakeLoop[slot] = id;
             }
@@ -378,14 +408,12 @@ namespace DynamicTrackAcoustics.Core
             if (finalVolume < 0.001f) return;
 
             int variant = JointHash.Pick(hash, variantSalt, variants);
-            int voice = _oneShots.Acquire(routing.Distance, _bank.GetDurationSeconds(category, variant));
-            if (voice < 0)
+            _pending.Add(new PendingShot
             {
-                OneShotsDropped++;
-                return;
-            }
-
-            _output.PlayOneShot(voice, new SoundRequest
+                Distance = routing.Distance,
+                Duration = _bank.GetDurationSeconds(category, variant),
+                LevelDb = PerceivedDb(finalVolume, routing),
+                Request = new SoundRequest
             {
                 Category = category,
                 Variant = variant,
@@ -397,9 +425,83 @@ namespace DynamicTrackAcoustics.Core
                 Environment = env,
                 Doppler = routing.Doppler,
                 SpatialBlend = routing.SpatialBlend,
-                MaxDistance = routing.MaxDistance
+                MaxDistance = routing.MaxDistance,
+                FullVolumeDistance = routing.FullVolumeDistance
+            }
             });
-            OneShotsPlayed++;
+        }
+
+        private struct PendingShot
+        {
+            public SoundRequest Request;
+            public float Distance, Duration, LevelDb;
+        }
+
+        private readonly List<PendingShot> _pending = new List<PendingShot>();
+        /// <summary>Level of the current masker at the listener, dB re full scale; decays after each loud sound.</summary>
+        private float _maskerDb = float.NegativeInfinity;
+
+        /// <summary>Level at the listener in dB, including the 3D distance rolloff for spatial sounds.</summary>
+        private static float PerceivedDb(float volume, Routing routing)
+        {
+            float rolloff = DistanceRolloff.Gain(routing.Distance, routing.FullVolumeDistance, routing.MaxDistance);
+            float level = volume * (1f + routing.SpatialBlend * (rolloff - 1f));
+            return level > 1e-6f ? 20f * (float)Math.Log10(level) : -120f;
+        }
+
+        /// <summary>
+        /// Masking extra attenuation in dB for a sound at levelDb under a masker at maskerDb: none while the sound is
+        /// within ThresholdDb of the masker, rising over the next 6 dB to the full ReductionDb.
+        /// </summary>
+        public static float MaskingReductionDb(float levelDb, float maskerDb, MaskingSettings m)
+        {
+            if (!m.Enabled || float.IsNegativeInfinity(maskerDb)) return 0f;
+            float over = (maskerDb - levelDb - m.ThresholdDb) / 6f;
+            if (over <= 0f) return 0f;
+            return (over > 1f ? 1f : over) * m.ReductionDb;
+        }
+
+        /// <summary>
+        /// Plays this frame's one-shots. Sounds of the same frame mask each other both ways; the loudest then keeps
+        /// masking later sounds while its level falls 20 dB over ReleaseSeconds (forward masking).
+        /// </summary>
+        private void FlushOneShots(float dt)
+        {
+            var m = _s.Masking;
+            if (!float.IsNegativeInfinity(_maskerDb))
+            {
+                _maskerDb -= 20f * dt / Math.Max(0.001f, m.ReleaseSeconds);
+                if (_maskerDb < -120f) _maskerDb = float.NegativeInfinity;
+            }
+            if (_pending.Count == 0) return;
+
+            float frameMax = float.NegativeInfinity;
+            for (int i = 0; i < _pending.Count; i++)
+                if (_pending[i].LevelDb > frameMax) frameMax = _pending[i].LevelDb;
+            float masker = Math.Max(_maskerDb, frameMax);
+
+            for (int i = 0; i < _pending.Count; i++)
+            {
+                var p = _pending[i];
+                float cut = MaskingReductionDb(p.LevelDb, masker, m);
+                var req = p.Request;
+                if (cut > 0f)
+                {
+                    req.Volume *= (float)Math.Pow(10.0, -cut / 20.0);
+                    OneShotsMasked++;
+                    if (req.Volume < 0.001f) continue;
+                }
+                int voice = _oneShots.Acquire(p.Distance, p.Duration);
+                if (voice < 0)
+                {
+                    OneShotsDropped++;
+                    continue;
+                }
+                _output.PlayOneShot(voice, req);
+                OneShotsPlayed++;
+            }
+            _pending.Clear();
+            _maskerDb = masker;
         }
 
         private void Cleanup()

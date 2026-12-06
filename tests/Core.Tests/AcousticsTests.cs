@@ -432,6 +432,27 @@ namespace DynamicTrackAcoustics.Tests
             Assert.Equal(1f, near.SpatialBlend);
             Assert.False(far.Audible);
         }
+
+        private static float Db(float g) => 20f * (float)System.Math.Log10(g);
+
+        [Fact]
+        public static void Distance_rolloff_is_minus_6_db_per_doubling_and_fades_out_at_the_cutoff()
+        {
+            Assert.Near(1f, DistanceRolloff.Gain(0f, 10f, 100f), 1e-6f, "full volume at the source");
+            Assert.Near(1f, DistanceRolloff.Gain(10f, 10f, 100f), 1e-6f, "full volume up to the full-volume distance");
+            Assert.Near(-6.02f, Db(DistanceRolloff.Gain(20f, 10f, 100f)), 0.01f, "one doubling");
+            Assert.Near(-12.04f, Db(DistanceRolloff.Gain(40f, 10f, 100f)), 0.01f, "two doublings");
+            Assert.Near(-18.06f, Db(DistanceRolloff.Gain(80f, 10f, 100f)), 0.01f, "fade starts at 80% of the cutoff");
+            float prev = DistanceRolloff.Gain(80f, 10f, 100f);
+            for (float d = 81f; d < 100f; d += 1f)
+            {
+                float g = DistanceRolloff.Gain(d, 10f, 100f);
+                Assert.True(g < prev, "keeps falling inside the fade");
+                prev = g;
+            }
+            Assert.True(DistanceRolloff.Gain(99.9f, 10f, 100f) < 1e-4f, "nearly silent just before the cutoff");
+            Assert.Equal(0f, DistanceRolloff.Gain(100f, 10f, 100f));
+        }
     }
 
     public static class WavTests

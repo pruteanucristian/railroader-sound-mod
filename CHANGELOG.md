@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.2.0 (2026-12-06)
+
+- **Three joint speed bands:** Joint_Low, the new Joint_Mid and Joint_High, with two crossover sliders.
+  - Joint_Low: steady pitch up to the auto-pitch start, then rising in steps to its max at the mid crossover.
+  - Joint_Mid: starts at its own pitch at the mid crossover and rises in steps to its max at the high crossover.
+  - Joint_High: fixed pitch, as before.
+- **New samples:**
+  - Joint_Low: three new low-speed joint sounds (clank, rattle, ring).
+  - Joint_Mid: `soller_021.27s` (moved from Joint_Low) and a new mid-speed joint sound.
+  - Switch frog/heel: `bxl_020.71s` and a new frog sound. The other bxl and soller cuts were removed.
+- **Masking:** a loud impact now buries quieter impacts at the same moment and for about 100 ms after it, as the ear
+  does. Threshold, depth and duration are adjustable.
+- **Distance falloff:** outside cameras now use a realistic falloff, with full volume up to 10 m, then -6 dB per
+  doubling of distance, fading smoothly to silence over the last 20% of the audible range. It was linear before. The
+  full-volume distance is adjustable.
+- **instructions.txt:** explains every control of the tuning window.
+- **Retuned defaults** from in-game tuning:
+  - mid crossover at 19.3 km/h;
+  - low band from pitch 0.73, auto-pitch from 3.2 km/h, max 1.05;
+  - mid band from 1.00 to 1.14 in 8 steps;
+  - cab mix 1.00 / 0.32 / 0.14;
+  - audible range 176 m.
+
 ## 0.1.1 (2026-12-06)
 
 - **Fix:** `System.MissingMethodException: HarmonyLib.AccessTools.MethodDelegate` on world load.

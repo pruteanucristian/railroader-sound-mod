@@ -26,6 +26,8 @@ namespace DynamicTrackAcoustics.Core
         public float SpatialBlend;
         public float Distance;
         public float MaxDistance;
+        /// <summary>Full-volume distance of the outside-camera rolloff (DistanceRolloff).</summary>
+        public float FullVolumeDistance;
     }
 
     public static class CameraRouter
@@ -62,6 +64,7 @@ namespace DynamicTrackAcoustics.Core
             {
                 Distance = Vec3.Distance(camera.Position, sourcePosition),
                 MaxDistance = s.Routing.AudibleCutoffM,
+                FullVolumeDistance = s.Routing.FullVolumeDistanceM,
                 Doppler = Doppler(camera.Mode, anchor, s.Routing)
             };
 

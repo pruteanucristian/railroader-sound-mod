@@ -8,8 +8,8 @@
   "DebugJointCount": 40,
   "InteriorMix": {
     "CurrentCarVolume": 1.0,
-    "AdjacentCar1Volume": 0.3939,
-    "AdjacentCar2Volume": 0.1057
+    "AdjacentCar1Volume": 0.318142444,
+    "AdjacentCar2Volume": 0.141053542
   },
   "LowSpeedBrakes": {
     "StopThresholdKmh": 0.15,
@@ -78,15 +78,19 @@
   },
   "Joints": {
     "MinSpeedKmh": 1.0,
+    "MidBankSpeedKmh": 19.2915134,
     "HighBankSpeedKmh": 49.64642,
-    "AutoPitchStartKmh": 6.228818,
-    "AutoPitchMax": 1.24878776,
-    "AutoPitchSteps": 10,
-    "LowBankPitch": 1.0,
+    "AutoPitchStartKmh": 3.1985147,
+    "AutoPitchMax": 1.05181825,
+    "AutoPitchSteps": 6,
+    "LowBankPitch": 0.727272749,
+    "MidBankPitch": 1.00151515,
+    "MidAutoPitchMax": 1.14272714,
+    "MidAutoPitchSteps": 8,
     "HighBankPitch": 0.9166666,
     "JointAtSegmentBoundaries": false,
     "VolumeJitter": 0.15,
-    "SpeedAttenuationStartKmh": 32.187,
+    "SpeedAttenuationStartKmh": 35.7223549,
     "SpeedAttenuationEndKmh": 56.327,
     "SpeedAttenuationDb": 1.979798,
     "MinBarLengthM": 1.0,
@@ -109,8 +113,15 @@
     "BridgeReverbDecaySeconds": 0.4,
     "BridgeReverbLevelMb": -1200.0
   },
+  "Masking": {
+    "Enabled": true,
+    "ThresholdDb": 10.0,
+    "ReductionDb": 12.0,
+    "ReleaseSeconds": 0.105151512
+  },
   "Routing": {
-    "AudibleCutoffM": 159.3939,
+    "AudibleCutoffM": 176.3636,
+    "FullVolumeDistanceM": 10.0,
     "DopplerTrackFixedMovingCamera": 0.25,
     "DopplerCarAttachedTrackside": 0.5
   },

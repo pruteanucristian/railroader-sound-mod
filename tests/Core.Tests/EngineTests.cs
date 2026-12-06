@@ -96,7 +96,7 @@ namespace DynamicTrackAcoustics.Tests
             }
         }
 
-        private static readonly SoundCategory[] Impacts = { SoundCategory.JointLow, SoundCategory.JointHigh };
+        private static readonly SoundCategory[] Impacts = { SoundCategory.JointLow, SoundCategory.JointMid, SoundCategory.JointHigh };
 
         [Fact]
         public static void Every_axle_clacks_on_every_joint()
@@ -107,7 +107,7 @@ namespace DynamicTrackAcoustics.Tests
             Run(rig, car, 20f, 20f, 10f); // axles cover [20,40] [18.5,38.5] [10,30] [8.5,28.5] on 12 m rails
             var impacts = rig.Output.OneShots.Where(o => Impacts.Contains(o.Request.Category)).ToList();
             Assert.Equal(8, impacts.Count);
-            Assert.True(impacts.All(o => o.Request.Category == SoundCategory.JointHigh), "36 km/h uses the high bank");
+            Assert.True(impacts.All(o => o.Request.Category == SoundCategory.JointMid), "36 km/h uses the mid bank");
             Assert.True(impacts.All(o => o.Request.Anchor == SourceAnchor.TrackFixed));
             Assert.True(impacts.All(o => o.Request.Doppler == 0.25f), "orbit camera hears joints with doppler 0.25");
         }
@@ -138,30 +138,104 @@ namespace DynamicTrackAcoustics.Tests
             Assert.True(lines[2].Contains(" s x 36.0 km/h = 12."), lines[2]);
         }
 
-        [Fact]
-        public static void Auto_pitch_rises_in_8_steps_from_5_mph_to_the_crossover()
+        private static List<float> PitchSteps(JointSettings js, float from, float to)
         {
-            var js = new JointSettings(); // steady up to 8.047 km/h, crossover 25 km/h, max 1.12
-            Assert.Near(1f, AcousticsEngine.JointBankPitch(0f, js), 1e-6f);
-            Assert.Near(1f, AcousticsEngine.JointBankPitch(8f, js), 1e-6f, "steady up to 5 mph");
-
             var seen = new List<float>();
-            for (float v = js.AutoPitchStartKmh + 0.01f; v < js.HighBankSpeedKmh; v += 0.05f)
+            for (float v = from; v < to; v += 0.05f)
             {
                 float p = AcousticsEngine.JointBankPitch(v, js);
                 if (seen.Count == 0 || System.Math.Abs(p - seen[seen.Count - 1]) > 1e-6f) seen.Add(p);
             }
+            return seen;
+        }
+
+        [Fact]
+        public static void Masking_cuts_only_sounds_well_below_the_masker()
+        {
+            var m = new MaskingSettings { ThresholdDb = 10f, ReductionDb = 12f };
+            Assert.Near(0f, AcousticsEngine.MaskingReductionDb(-5f, 0f, m), 1e-6f, "5 dB below: untouched");
+            Assert.Near(0f, AcousticsEngine.MaskingReductionDb(-10f, 0f, m), 1e-6f, "at the threshold: untouched");
+            Assert.Near(6f, AcousticsEngine.MaskingReductionDb(-13f, 0f, m), 1e-5f, "halfway into the 6 dB ramp");
+            Assert.Near(12f, AcousticsEngine.MaskingReductionDb(-30f, 0f, m), 1e-6f, "full reduction");
+            Assert.Near(0f, AcousticsEngine.MaskingReductionDb(-30f, float.NegativeInfinity, m), 1e-6f, "no masker");
+            m.Enabled = false;
+            Assert.Near(0f, AcousticsEngine.MaskingReductionDb(-30f, 0f, m), 1e-6f, "disabled");
+        }
+
+        [Fact]
+        public static void Loud_joint_masks_a_quiet_one_in_the_same_frame_and_shortly_after()
+        {
+            var settings = new AcousticsSettings();
+            settings.Masking.ReleaseSeconds = 0.1f;
+            var rig = new Rig(settings);
+            var near = Car("near", 23.9f, 10f, 3f, "A");
+            var far = Car("far", 23.9f, 10f, 95f, "B");
+            rig.Trains.Cars.Add(far); // the quiet one is processed first: masking still applies within the frame
+            rig.Trains.Cars.Add(near);
+            rig.Engine.Update(0.02f);
+            Place(near, 24.1f, 3f);
+            Place(far, 24.1f, 95f);
+            rig.Engine.Update(0.02f);
+            var farShots = rig.Output.OneShots.Where(o => o.Request.Position.Z == 95f && Impacts.Contains(o.Request.Category)).ToList();
+            var nearShots = rig.Output.OneShots.Where(o => o.Request.Position.Z == 3f && Impacts.Contains(o.Request.Category)).ToList();
+            Assert.True(farShots.Count > 0 && nearShots.Count > 0);
+            Assert.True(rig.Engine.OneShotsMasked >= farShots.Count, "the distant joint is masked");
+            float farMasked = farShots.Average(o => o.Request.Volume);
+
+            // Long after the loud joint the same distant joint is heard at its full level.
+            var rig2 = new Rig(settings);
+            var alone = Car("far", 23.9f, 10f, 95f, "B");
+            rig2.Trains.Cars.Add(alone);
+            rig2.Engine.Update(0.02f);
+            Place(alone, 24.1f, 95f);
+            rig2.Engine.Update(0.02f);
+            float farAlone = rig2.Output.OneShots.Where(o => Impacts.Contains(o.Request.Category)).Average(o => o.Request.Volume);
+            Assert.Near(farAlone * 0.251f, farMasked, farAlone * 0.01f, "masked 12 dB");
+            Assert.Equal(0, rig2.Engine.OneShotsMasked);
+        }
+
+        [Fact]
+        public static void Three_joint_bands_switch_at_the_two_crossovers()
+        {
+            var js = new JointSettings { MidBankSpeedKmh = 24f, HighBankSpeedKmh = 50f };
+            Assert.True(AcousticsEngine.JointBank(23.9f, js) == SoundCategory.JointLow, "below mid crossover");
+            Assert.True(AcousticsEngine.JointBank(24f, js) == SoundCategory.JointMid, "at mid crossover");
+            Assert.True(AcousticsEngine.JointBank(49.9f, js) == SoundCategory.JointMid, "below high crossover");
+            Assert.True(AcousticsEngine.JointBank(50f, js) == SoundCategory.JointHigh, "at high crossover");
+            js.MidBankSpeedKmh = 50f;
+            Assert.True(AcousticsEngine.JointBank(40f, js) == SoundCategory.JointLow, "mid band can be closed");
+        }
+
+        [Fact]
+        public static void Low_band_auto_pitch_rises_in_steps_up_to_the_mid_crossover()
+        {
+            var js = new JointSettings { AutoPitchStartKmh = 8f, MidBankSpeedKmh = 24f, HighBankSpeedKmh = 50f,
+                AutoPitchSteps = 8, AutoPitchMax = 1.12f, LowBankPitch = 1f, MidBankPitch = 1.05f };
+            Assert.Near(1f, AcousticsEngine.JointBankPitch(0f, js), 1e-6f);
+            Assert.Near(1f, AcousticsEngine.JointBankPitch(8f, js), 1e-6f, "steady up to the auto-pitch start");
+            var seen = PitchSteps(js, 8.01f, 24f);
             Assert.Equal(8, seen.Count);
             for (int i = 1; i < seen.Count; i++) Assert.True(seen[i] > seen[i - 1], "each step is higher");
             Assert.Near(1.12f, seen[7], 1e-5f, "last step reaches the max pitch");
-            Assert.Near(1.12f, AcousticsEngine.JointBankPitch(js.HighBankSpeedKmh - 0.01f, js), 1e-5f);
-            Assert.Near(1f, AcousticsEngine.JointBankPitch(js.HighBankSpeedKmh, js), 1e-6f, "Joint_High at its own pitch");
+            Assert.Near(1.05f, AcousticsEngine.JointBankPitch(24f, js), 1e-6f, "Joint_Mid starts at its own pitch");
 
-            js.HighBankSpeedKmh = 40f; // the steps follow the crossover slider
+            js.MidBankSpeedKmh = 40f; // the steps follow the crossover slider
             Assert.True(AcousticsEngine.JointBankPitch(30f, js) < 1.12f - 1e-4f);
             Assert.Near(1.12f, AcousticsEngine.JointBankPitch(39.9f, js), 1e-5f);
         }
 
+        [Fact]
+        public static void Mid_band_starts_at_its_pitch_and_rises_to_its_max_at_the_high_crossover()
+        {
+            var js = new JointSettings { MidBankSpeedKmh = 24f, HighBankSpeedKmh = 50f, MidBankPitch = 1.1f,
+                MidAutoPitchMax = 1.25f, MidAutoPitchSteps = 6, HighBankPitch = 0.92f };
+            var seen = PitchSteps(js, 24f, 50f);
+            Assert.Equal(6, seen.Count);
+            Assert.Near(1.1f, seen[0], 1e-6f, "first step at the mid pitch");
+            for (int i = 1; i < seen.Count; i++) Assert.True(seen[i] > seen[i - 1], "each step is higher");
+            Assert.Near(1.25f, seen[5], 1e-5f, "last step at the mid max");
+            Assert.Near(0.92f, AcousticsEngine.JointBankPitch(50f, js), 1e-6f, "Joint_High at its own pitch");
+        }
         [Fact]
         public static void Low_samples_are_pitched_up_below_the_crossover()
         {

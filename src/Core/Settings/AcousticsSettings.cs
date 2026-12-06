@@ -153,19 +153,28 @@ namespace DynamicTrackAcoustics.Core
     {
         /// <summary>Below this speed no joint impacts are emitted.</summary>
         public float MinSpeedKmh { get; set; } = 1.0f;
-        /// <summary>At and above this speed the *_High banks are used.</summary>
-        public float HighBankSpeedKmh { get; set; } = 25f;
+        /// <summary>At and above this speed Joint_Mid replaces Joint_Low (15 mph).</summary>
+        public float MidBankSpeedKmh { get; set; } = 24.14f;
+        /// <summary>At and above this speed the *_High banks are used (Joint_High, Switch_High).</summary>
+        public float HighBankSpeedKmh { get; set; } = 49.646f;
         /// <summary>
-        /// Auto-pitch of the *_Low joint samples: steady at LowBankPitch up to this speed (5 mph), then rising in
-        /// AutoPitchSteps equal steps until it reaches AutoPitchMax at the crossover (HighBankSpeedKmh).
+        /// Auto-pitch of the Joint_Low samples: steady at LowBankPitch up to this speed, then rising in
+        /// AutoPitchSteps equal steps until it reaches AutoPitchMax at the mid crossover (MidBankSpeedKmh).
         /// </summary>
-        public float AutoPitchStartKmh { get; set; } = 8.047f;
-        /// <summary>Pitch of the low samples in the last step before the crossover.</summary>
+        public float AutoPitchStartKmh { get; set; } = 6.229f;
+        /// <summary>Pitch of the low samples in the last step before the mid crossover.</summary>
         public float AutoPitchMax { get; set; } = 1.12f;
-        /// <summary>Number of pitch steps between AutoPitchStartKmh and the crossover.</summary>
-        public int AutoPitchSteps { get; set; } = 8;
+        /// <summary>Number of pitch steps between AutoPitchStartKmh and the mid crossover.</summary>
+        public int AutoPitchSteps { get; set; } = 6;
         public float LowBankPitch { get; set; } = 1.0f;
-        public float HighBankPitch { get; set; } = 1.0f;
+        /// <summary>
+        /// Joint_Mid starts at MidBankPitch at the mid crossover and rises in MidAutoPitchSteps equal steps (first one
+        /// at MidBankPitch) to MidAutoPitchMax in the last step before the high crossover.
+        /// </summary>
+        public float MidBankPitch { get; set; } = 1.1f;
+        public float MidAutoPitchMax { get; set; } = 1.249f;
+        public int MidAutoPitchSteps { get; set; } = 6;
+        public float HighBankPitch { get; set; } = 0.917f;
         /// <summary>
         /// Treat track segment boundaries (graph nodes) as rail joints. Off by default: the joint grid runs on across
         /// segments (JointGrid), and the game's segments are not rail lengths.
@@ -195,6 +204,19 @@ namespace DynamicTrackAcoustics.Core
         public int MaxCrossingsPerFrame { get; set; } = 8;
     }
 
+    /// <summary>
+    /// Masking: a loud one-shot buries quieter ones played at the same time or shortly after it. A sound more than
+    /// ThresholdDb below the masker loses up to ReductionDb (reached 6 dB further down); the masker's level falls
+    /// 20 dB over ReleaseSeconds.
+    /// </summary>
+    public sealed class MaskingSettings
+    {
+        public bool Enabled { get; set; } = true;
+        public float ThresholdDb { get; set; } = 10f;
+        public float ReductionDb { get; set; } = 12f;
+        public float ReleaseSeconds { get; set; } = 0.12f;
+    }
+
     public sealed class StructureSettings
     {
         public float TunnelLowPassHz { get; set; } = 3800f;
@@ -213,6 +235,8 @@ namespace DynamicTrackAcoustics.Core
     public sealed class RoutingSettings
     {
         public float AudibleCutoffM { get; set; } = 100f;
+        /// <summary>Outside cameras: full volume up to this distance, then -6 dB per doubling (DistanceRolloff).</summary>
+        public float FullVolumeDistanceM { get; set; } = 10f;
         /// <summary>Doppler for track-fixed sources (joints, switches) heard from a moving camera (cab / orbit).</summary>
         public float DopplerTrackFixedMovingCamera { get; set; } = 0.25f;
         /// <summary>Doppler for car-attached sources (brakes, rattle) heard from the static trackside camera.</summary>
@@ -237,6 +261,7 @@ namespace DynamicTrackAcoustics.Core
         public LowSpeedBrakeSettings LowSpeedBrakes { get; set; } = new LowSpeedBrakeSettings();
         public JointSettings Joints { get; set; } = new JointSettings();
         public StructureSettings Structures { get; set; } = new StructureSettings();
+        public MaskingSettings Masking { get; set; } = new MaskingSettings();
         public RoutingSettings Routing { get; set; } = new RoutingSettings();
         public Dictionary<string, TrackClassProfile> TrackClasses { get; set; } = DefaultTrackClasses();
 
@@ -330,6 +355,15 @@ namespace DynamicTrackAcoustics.Core
             Joints.HighBankPitch = Clamp(Joints.HighBankPitch, 0.5f, 2f);
             if (Joints.AutoPitchStartKmh < 0f) Joints.AutoPitchStartKmh = 0f;
             Joints.AutoPitchSteps = Math.Max(1, Math.Min(32, Joints.AutoPitchSteps));
+            Joints.MidBankPitch = Clamp(Joints.MidBankPitch, 0.5f, 2f);
+            Joints.MidAutoPitchMax = Clamp(Joints.MidAutoPitchMax, 0.5f, 2f);
+            Joints.MidAutoPitchSteps = Math.Max(1, Math.Min(32, Joints.MidAutoPitchSteps));
+            if (Joints.HighBankSpeedKmh < 0f) Joints.HighBankSpeedKmh = 0f;
+            Joints.MidBankSpeedKmh = Clamp(Joints.MidBankSpeedKmh, 0f, Joints.HighBankSpeedKmh);
+            if (Masking == null) Masking = new MaskingSettings();
+            Masking.ThresholdDb = Clamp(Masking.ThresholdDb, 0f, 40f);
+            Masking.ReductionDb = Clamp(Masking.ReductionDb, 0f, 60f);
+            Masking.ReleaseSeconds = Clamp(Masking.ReleaseSeconds, 0.01f, 1f);
             Structures.BridgeReverbLevelMb = Clamp(Structures.BridgeReverbLevelMb, -10000f, 0f);
             Joints.SpeedAttenuationDb = Clamp(Joints.SpeedAttenuationDb, 0f, 40f);
             if (Joints.SpeedAttenuationStartKmh < 0f) Joints.SpeedAttenuationStartKmh = 0f;
@@ -338,6 +372,7 @@ namespace DynamicTrackAcoustics.Core
             if (Joints.USRailLengthM < 2f) Joints.USRailLengthM = 11.8872f;
             if (Joints.ReferenceAxleLoadKg < 100f) Joints.ReferenceAxleLoadKg = 15000f;
             if (Routing.AudibleCutoffM < 1f) Routing.AudibleCutoffM = 1f;
+            Routing.FullVolumeDistanceM = Clamp(Routing.FullVolumeDistanceM, 0.5f, 100f);
             return this;
         }
 

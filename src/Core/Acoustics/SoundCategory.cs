@@ -3,6 +3,7 @@ namespace DynamicTrackAcoustics.Core
     public enum SoundCategory
     {
         JointLow,
+        JointMid,
         JointHigh,
         SwitchLow,
         SwitchHigh,
@@ -19,7 +20,7 @@ namespace DynamicTrackAcoustics.Core
     {
         public static readonly SoundCategory[] All =
         {
-            SoundCategory.JointLow, SoundCategory.JointHigh, SoundCategory.SwitchLow, SoundCategory.SwitchHigh,
+            SoundCategory.JointLow, SoundCategory.JointMid, SoundCategory.JointHigh, SoundCategory.SwitchLow, SoundCategory.SwitchHigh,
             SoundCategory.RattleEmpty, SoundCategory.RattleLoaded, SoundCategory.BrakeBand15To10,
             SoundCategory.BrakeBand10To6, SoundCategory.BrakeBand6To3, SoundCategory.BrakeBand3ToStop,
             SoundCategory.SettleClunk
@@ -31,6 +32,7 @@ namespace DynamicTrackAcoustics.Core
             switch (c)
             {
                 case SoundCategory.JointLow: return "Joint_Low";
+                case SoundCategory.JointMid: return "Joint_Mid";
                 case SoundCategory.JointHigh: return "Joint_High";
                 case SoundCategory.SwitchLow: return "Switch_Low";
                 case SoundCategory.SwitchHigh: return "Switch_High";

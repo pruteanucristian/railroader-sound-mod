@@ -1,4 +1,4 @@
-# Dynamic Track & Brake Acoustics: v0.1.1
+# Dynamic Track & Brake Acoustics: v0.2.0
 
 Rail joint, switch and low-speed brake sounds for Railroader. Every sound is driven by what is actually happening on the track: which axle hits which joint, the track class under it, the car's speed and weight, bridges and tunnels, and where your camera is.
 
@@ -14,8 +14,8 @@ Rail joint, switch and low-speed brake sounds for Railroader. Every sound is dri
 - The game's own joint clacks are muted.
 
 ### Speed-dependent sound
-- Low speed: soft, low joint samples. Their pitch is steady up to about 4 mph, then rises in 10 steps up to the crossover speed (31 mph).
-- Above the crossover the sound switches to sharper high-speed joint samples.
+- Three speed bands, each with its own samples:
+  - **High** (above 31 mph): sharper high-speed joint samples.
 - The joint level drops 2 dB between 20 and 35 mph, so fast running sounds like a rhythm, not hammering.
 
 ### Switches
@@ -34,7 +34,7 @@ Rail joint, switch and low-speed brake sounds for Railroader. Every sound is dri
 
 ### Camera-aware mix
 - **In the cab or on a car:** your own car is loudest, the next two cars are much quieter, and the rest of the train is silent.
-- **Orbit and trackside cameras:** full 3D sound out to 100 m, with Doppler.
+- **Orbit and trackside cameras:** 3D sound with Doppler. Full volume up to 10 m, then -6 dB per doubling of distance, fading out smoothly at the audible limit (176 m).
 
 ### In-game tuning window: Ctrl+Shift+A
 - Live sliders for:
@@ -75,5 +75,5 @@ Everything in the tuning window is also in `TrackAcoustics.settings.json` in the
 
 ## Credits and licence
 - **Code:** Cristian Pruteanu, MIT licence.
-- **Sounds:** from freesound.org: 2hear, keng-wai-chane-chick-te, Tomas_Mulcahy, ozvuk and LG. Two high-speed joint samples are own recordings. Full list with licences in `CREDITS.md`.
+- **Sounds:** from freesound.org: 2hear, keng-wai-chane-chick-te, Tomas_Mulcahy, ozvuk and LG. Two high-speed joint samples are own recordings. The newer low-speed, mid-speed and frog samples are cut from YouTube videos by dulevoz, TC Rail and Trains, Tractors & More (TTM). Full list with licences in `CREDITS.md`.
 - One brake source is CC BY-NC 4.0, so **this mod is for non-commercial use only**.

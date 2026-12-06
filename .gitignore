@@ -8,3 +8,5 @@ dist/
 *.bak
 # Raw freesound cuts used while choosing samples; the shipped sounds are in mod/Sounds.
 review/
+# Raw sample cuts before they are trimmed into mod/Sounds.
+samples/
