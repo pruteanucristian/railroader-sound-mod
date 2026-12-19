@@ -64,7 +64,7 @@ every joint sample of the three speed bands to one impact loudness (run it after
 
 | Folder | Content |
 | --- | --- |
-| `Joint_Low` / `Joint_Mid` / `Joint_High` | One-shots 0.15-0.7 s: below 15 mph / up to 31 mph / above (`MidBankSpeedKmh`, `HighBankSpeedKmh`) |
+| `Joint_Low` / `Joint_Mid` / `Joint_High` | One-shots 0.15-0.7 s: below 15 mph / up to 37 mph / above (`MidBankSpeedKmh`, `HighBankSpeedKmh`) |
 | `Switch_Low` / `Switch_High` | Frog and heel one-shots |
 | `Rattle/Empty` / `Rattle/Loaded` | Rigging rattle one-shots 0.3-0.7 s (currently silent files until real recordings are found) |
 | `Brakes/Loop_15-10` | Seamless loop: braking between 15 and 10 km/h |

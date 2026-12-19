@@ -16,8 +16,11 @@ Rail joint, switch and low-speed brake sounds for Railroader. Every sound is dri
 
 ### Speed-dependent sound
 - Three speed bands, each with its own samples:
-  - **High** (above 31 mph): sharper high-speed joint samples.
-- The joint level drops 2 dB between 20 and 35 mph, so fast running sounds like a rhythm, not hammering.
+  - **Low** (up to 15 mph): heavy clanks and rings, and slow wheel-by-wheel sequences.
+  - **Mid** (15-37 mph): mid-speed joint samples and sequences.
+  - **High** (above 37 mph): sharper high-speed joint samples.
+- All joint samples are level-matched, so the hand-over between bands does not jump in loudness.
+- The joint level drops 2 dB between 22 and 35 mph, so fast running sounds like a rhythm, not hammering.
 
 ### Switches
 - Frog and heel impacts, with the frog louder.

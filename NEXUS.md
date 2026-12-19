@@ -7,9 +7,9 @@ Paste each block into the matching field. The blocks use BBCode, which Nexus ren
 ## Description
 
 ```
-Physics-based rail joint, switch and low-speed brake sounds for Railroader. Sounds are computed per axle from the real car geometry, the track class (map editor class or MOW class 1-5), switches, bridges and tunnels, and the camera position.
+Physics-based rail joint, switch, flange squeal and low-speed brake sounds for Railroader. Sounds are computed per axle from the real car geometry, the track class (map editor class or MOW class 1-5), switches, curves, bridges and tunnels, and the camera position. Recorded wheel-by-wheel joint sequences make every truck, car end and steam driver group sound like the real thing.
 
-Native MOW mod (no external loader needed). The code is MIT licensed: modders and the Railroader developers may reuse any of it. The sounds keep the licences of their freesound sources (CC0, CC BY 4.0, CC BY-NC 4.0), listed in [b]CREDITS.md[/b] in the mod folder. Because one source is CC BY-NC, this mod is for [b]non-commercial use only[/b].
+Native MOW mod (no external loader needed). The code is MIT licensed: modders and the Railroader developers may reuse any of it. The sounds keep the licences of their freesound sources (CC0, CC BY 4.0, CC BY-NC 4.0); the samples cut from YouTube videos (dulevoz, TC Rail, Trains, Tractors & More, and [url=https://www.youtube.com/@mihailcioinica]Mihail Cioinica[/url] for the joint sequences and flange squeal) remain the property of their channel owners and are used with credit. Everything is listed in [b]CREDITS.md[/b] in the mod folder. Because one source is CC BY-NC, this mod is for [b]non-commercial use only[/b].
 ```
 
 ## Installation instructions
@@ -30,16 +30,18 @@ To uninstall, delete the [b]DynamicTrackAcoustics[/b] folder. Your settings live
 [*]Every axle of every car within 300 m of the camera clacks at every rail joint, positioned from the real car geometry (trucks, or every wheelset of a steam locomotive).
 [*]Rail length follows the track class: 12.5 / 18.9 / 24.1 / 32.2 / 40 m for classes 1-5. The class set in the map editor is used when a segment has one; otherwise the game's MOW class.
 [*]The joint pattern runs on across track segments, and every joint has its own fixed character.
-[*]Joint sequences: two trucks close together (coupled car ends, short cars) play recorded wheel-by-wheel sequences a-b-c-d, mixed with solo impacts. Steam drivers play as one rigid group: a-b-c, a-b-c-d, or a-b-b-c-d / a-b-c-c-d for five.
+[*]Joint sequences: two trucks close together (coupled car ends, short cars) play recorded wheel-by-wheel sequences a-b-c-d; a lone truck plays a-b or c-d. Steam drivers play as one rigid group: a-b-c, a-b-c-d, or a-b-b-c-d / a-b-c-c-d for five. At a sequence joint the whole vehicle plays from one recording: a 2-8-2 plays a | a-b-c-d | a.
+[*]Two thirds of the joints at low speed and three quarters at mid speed play sequences, the rest solo impacts.
+[*]Every axle hits a joint slightly louder or softer and higher or lower, so a train never repeats one identical hit.
 [*]Heavier axles hit harder and deeper; driven axles get a small boost.
 [*]The game's own joint clacks are muted.
 [/list]
 
 [b]Speed-dependent sound[/b]
 [list]
-[*]Three speed bands, each with its own samples: low (up to 12 mph), mid (12-31 mph) and high (above 31 mph).
+[*]Three speed bands, each with its own samples: low (up to 15 mph), mid (15-37 mph) and high (above 37 mph). All samples are level-matched, so the hand-over between bands does not jump in loudness.
 [*]Masking: a loud impact buries quieter ones at the same moment and just after it, as the ear does.
-[*]The joint level drops 2 dB between 20 and 35 mph, so fast running becomes a rhythm, not hammering.
+[*]The joint level drops 2 dB between 22 and 35 mph, so fast running becomes a rhythm, not hammering.
 [/list]
 
 [b]Switches[/b]
@@ -79,7 +81,7 @@ To uninstall, delete the [b]DynamicTrackAcoustics[/b] folder. Your settings live
 [b]In-game tuning window: Ctrl+Shift+X, or Preferences > Mods[/b] (every control is explained in [b]instructions.txt[/b])
 [list]
 [*]A normal game window: opaque, takes the mouse, remembers its place. The key combination can be changed in the settings file.
-[*]Live sliders: joint sequences and flange squeal; hand brakes; rail length, joint volume, pitch variation and rattle per class; level variation and speed level drop; crossover, auto-pitch start, max pitch and pitch steps; frog, heel and rattle volume; cab mix; bridge and tunnel effects; brake fades.
+[*]Live sliders: joint sequences (share per speed band) and flange squeal; hand brakes; rail length, joint volume, pitch variation and rattle per class; level variation per joint and per axle, and speed level drop; crossover, auto-pitch start, max pitch and pitch steps; frog, heel and rattle volume; cab mix; bridge and tunnel effects; brake fades.
 [*]Sound log (Debug section): every sound of the nearest trucks with file, volume breakdown, pitch, distance and reason; Copy to clipboard for bug reports.
 [*]Save, Reload and Defaults buttons. Everything is also in [b]TrackAcoustics.settings.json[/b].
 [/list]
