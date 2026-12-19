@@ -1,21 +1,25 @@
 DYNAMIC TRACK & BRAKE ACOUSTICS - SOUND PROFILE CONTROLS
 =========================================================
 
-Press Ctrl+Shift+A in game to open or close the tuning window.
+Open the tuning window with Ctrl+Shift+X in game, or from
+Preferences > Mods > Dynamic Track & Brake Acoustics > Open.
+It is a normal game window: drag it by its title, resize it from a corner,
+close it with its X button or Ctrl+Shift+X again. Clicks and the mouse wheel
+stay in the window. Sections open and close with a click on their title.
 Every slider changes the sound immediately. Nothing is kept until you press
-"Save to settings file".
+"Save".
+
+Another key combination: set "Ui": { "Hotkey": "Ctrl+Shift+X" } in
+TrackAcoustics.settings.json (Ctrl, Shift, Alt and a Unity key name, e.g.
+"Alt+F10"), then restart the game.
 
 Buttons at the bottom
-  Save to settings file  Writes all values to TrackAcoustics.settings.json in the
-                         mod folder. They load again on the next start.
-  Reload file            Throws away unsaved changes and reloads the file.
-  Defaults               Loads the built-in defaults. Press Save to keep them.
-  Close                  Hides the window (Ctrl+Shift+A also does this).
+  Save                      Writes all values to TrackAcoustics.settings.json in the
+                            mod folder. They load again on the next start.
+  Reload file               Throws away unsaved changes and reloads the file.
+  Defaults                  Loads the built-in defaults. Press Save to keep them.
 
-Tip: the window is a simple overlay, so clicks can also reach the game. It is
-easiest to use from the orbit camera.
-
-Mute the game's own joint clacks
+Mute the game's joint clacks
   On: only this mod's joint sounds are heard. Off: both play together.
 
 
@@ -23,6 +27,10 @@ JOINTS
 ------
 Per-joint level variation   Each rail joint gets a fixed level, louder or quieter
                             by up to this much. Higher values sound less uniform.
+Per-axle level variation    On top of that, every axle hits the joint a little
+                            louder or softer (fixed per axle and joint). The
+                            joint keeps its sample.
+Per-axle pitch variation    The same for pitch.
 Level drop with speed       The joints get this many dB quieter between the two
                             speeds below, so fast running sounds like a rhythm and
                             not like hammering.
@@ -49,7 +57,7 @@ The joint sound comes from three sample banks, chosen by speed:
     pitch                   Fixed pitch of the high-speed samples.
 
   If the mid crossover is at or above the high crossover, the mid band never
-  plays. The window shows a note when that happens.
+  plays.
 
 Driven axle boost           Driven axles (locomotive drivers) hit this much harder.
 Frog volume                 Level of the frog impact at switches.
@@ -61,6 +69,62 @@ Rattle boost, diverging route
                             Extra rattle when running through the diverging
                             route of a switch.
 No joints below             Below this speed no joint sounds are made.
+
+
+JOINT SEQUENCES (A, B, C, D)
+----------------------------
+Some joint recordings come as a sequence: the impacts of consecutive wheels on
+one joint, which differ from wheel to wheel (files named ..._a, ..._b, ...).
+The axles of a train are grouped: a truck on its own, or two trucks close
+together (the coupled ends of two cars, or both trucks of a short car). When a
+group crosses a joint that plays a sequence, its first wheel plays a, the next
+b, then c and d, whichever way the train runs. Other joints play the solo cuts,
+so sequences and solo impacts alternate along the line.
+Steam locomotives: the drivers sit in one rigid frame and form one group, so
+three drivers play a, b, c; four a, b, c, d; five a, b, b, c, d or a, b, c, c, d
+(chosen per joint). A three-axle truck (diesel or tender) plays a, b, c. Only
+two-axle trucks pair up.
+At a sequence joint the whole vehicle plays from one recording, chosen for its
+main group (the drivers, or a truck pair): a single axle plays a, a two-axle
+truck on its own a, b or c, d. A 2-8-2 plays a | a, b, c, d | a.
+Sequence joints, low / mid / high band
+                            Share of joints that play a sequence instead of
+                            solo cuts, per speed band (default 67 % low, 75 %
+                            mid, i.e. 2:1 and 3:1). Fixed per joint. A truck on
+                            its own plays a, b or c, d of a four-sample
+                            sequence, or a two-sample one. A group longer than
+                            the only sequences available (five drivers on the
+                            low band's two-sample sequences) plays solo.
+Trucks close together within
+                            Two neighbouring trucks whose facing axles are
+                            closer than this play one a-b-c-d sequence. Farther
+                            apart, each truck plays a two-sample sequence.
+                            Only two-axle trucks pair up.
+
+
+FLANGE SQUEAL
+-------------
+A truck running through a tight curve, or the diverging route of a switch,
+squeals now and then. The sound rides on the truck.
+Flange squeal               Turns it on or off.
+From / Up to                Speed range (shipped 8-64 mph).
+Curves from                 Curves at least this sharp squeal (degree of curve,
+                            as the game's track tools show it; 6 degrees, the
+                            shipped value, is about a 290 m radius).
+Diverging route of switches The diverging route squeals too, from the points
+                            to the heel.
+Nearest trucks to the camera
+                            Only this many trucks nearest the camera (shipped
+                            5) can squeal. Each rolls its own chance, so from a
+                            trackside camera some trucks of a passing train
+                            squeal and others do not.
+Once per truck every        Average distance between squeals of one truck on
+                            such track.
+Steam drivers: as often x   A steam locomotive's drivers sit in one rigid frame
+                            and squeal this many times as often. Pony and
+                            trailing trucks do not squeal.
+Volume / Pitch variation    Level of the squeal, and how much its pitch varies
+                            from one squeal to the next.
 
 
 TRACK CLASSES
@@ -124,6 +188,9 @@ Tunnel reverb length        The longer, darker tunnel reverb.
 
 LOW-SPEED BRAKES
 ----------------
+Hand brakes count as        A car moving with its hand brake on sounds like an
+                            air application of the same brake force, times this
+                            share. 0% = hand brakes are silent.
 Fade out over the last      The brake squeal fades out over this many metres
                             before the stop.
 Sudden stop release         If the train stops sooner than expected, what is
@@ -138,6 +205,18 @@ Band volumes                Level of each speed band (15-10, 10-6, 6-3 km/h, and
 
 DEBUG
 -----
+Open sound log              A second window listing every sound of the trucks
+                            nearest the camera (4 by default, adjustable in
+                            the window), newest first: time, car and truck,
+                            folder/file, volume (and dB), pitch, distance,
+                            bridge or tunnel, and why it played (joint, frog
+                            or heel; sequence letter or solo; curve degrees
+                            for a squeal). The end of each line says whether
+                            it played, was masked, cut by the cab mix or
+                            dropped for lack of a free voice. The top lists the
+                            logged trucks with distance, speed, curvature and
+                            brakes, plus their brake loops. Pause, Clear and
+                            Copy to clipboard buttons. It logs only while open.
 DebugJoints                 Writes joint crossings, measured joint spacing and
                             timing to Player.log. Takes effect on the next world
                             load. Leave it off for normal play.

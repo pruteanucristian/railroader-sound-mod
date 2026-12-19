@@ -22,6 +22,7 @@ namespace DynamicTrackAcoustics.Unity
             if (_engine == null || _failed) return;
             try
             {
+                _engine.Log = SoundLogWindow.Active;
                 _engine.Update(Time.deltaTime);
             }
             catch (Exception e)

@@ -13,7 +13,8 @@ namespace DynamicTrackAcoustics.Core
         BrakeBand10To6,
         BrakeBand6To3,
         BrakeBand3ToStop,
-        SettleClunk
+        SettleClunk,
+        Squeal
     }
 
     public static class SoundCategories
@@ -23,7 +24,7 @@ namespace DynamicTrackAcoustics.Core
             SoundCategory.JointLow, SoundCategory.JointMid, SoundCategory.JointHigh, SoundCategory.SwitchLow, SoundCategory.SwitchHigh,
             SoundCategory.RattleEmpty, SoundCategory.RattleLoaded, SoundCategory.BrakeBand15To10,
             SoundCategory.BrakeBand10To6, SoundCategory.BrakeBand6To3, SoundCategory.BrakeBand3ToStop,
-            SoundCategory.SettleClunk
+            SoundCategory.SettleClunk, SoundCategory.Squeal
         };
 
         /// <summary>Folder under Sounds/ holding the variants of a category (forward slashes).</summary>
@@ -43,6 +44,7 @@ namespace DynamicTrackAcoustics.Core
                 case SoundCategory.BrakeBand6To3: return "Brakes/Loop_6-3";
                 case SoundCategory.BrakeBand3ToStop: return "Brakes/Loop_3-Stop";
                 case SoundCategory.SettleClunk: return "Brakes/Settle_Clunk";
+                case SoundCategory.Squeal: return "Squeal";
                 default: return c.ToString();
             }
         }

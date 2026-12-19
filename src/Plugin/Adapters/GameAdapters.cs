@@ -38,6 +38,9 @@ namespace DynamicTrackAcoustics.Adapters
         {
             public float[] BackM;
             public bool[] Driven;
+            /// <summary>Truck of each axle (-1 = none), see AxleSnapshot.Truck.</summary>
+            public int[] Truck;
+            public bool RigidDrivers;
             public float WheelDiameterM;
         }
 
@@ -93,6 +96,7 @@ namespace DynamicTrackAcoustics.Adapters
                 snap = new CarSnapshot { Id = car.id };
                 _snapshots[car.id] = snap;
             }
+            snap.Name = car.DisplayName;
             return snap;
         }
 
@@ -109,6 +113,9 @@ namespace DynamicTrackAcoustics.Adapters
             snap.MassKg = car.Weight * LbToKg;
             snap.IsLoaded = car.IsLocomotive || car.LoadFraction >= LoadedFraction;
             snap.BrakeCylinderPsi = car.air != null ? car.air.BrakeCylinder.Pressure : 0f;
+            // The game's brake force: max(hand brake % x BrakeForceMultiplierHandbrake, cylinder / 64 psi).
+            snap.HandbrakeForce = car.air != null ? car.air.handbrakePercent * Car.BrakeForceMultiplierHandbrake : 0f;
+            snap.RigidDrivers = layout.RigidDrivers;
             snap.WheelDiameterM = layout.WheelDiameterM;
 
             snap.Axles.Clear();
@@ -125,7 +132,8 @@ namespace DynamicTrackAcoustics.Adapters
                     SegmentId = loc.segment.id,
                     DistanceAlongSegmentM = loc.DistanceTo(TrackSegment.End.A),
                     WorldPosition = new Vec3(world.x, world.y, world.z),
-                    Driven = layout.Driven[i]
+                    Driven = layout.Driven[i],
+                    Truck = layout.Truck[i]
                 });
             }
             if (snap.Axles.Count == 0) return false;
@@ -167,6 +175,7 @@ namespace DynamicTrackAcoustics.Adapters
             var def = loco.LocoDefinition;
             var back = new List<float>();
             var driven = new List<bool>();
+            var trucks = new List<int>();
             if (def?.Wheelsets != null)
             {
                 float head = def.PositionHead - loco.wheelInsetF;
@@ -181,13 +190,17 @@ namespace DynamicTrackAcoustics.Adapters
                     {
                         back.Add(head + start + k * step);
                         driven.Add(w == def.MainDriverIndex);
+                        // The rigid driver group squeals as one "truck"; pony and trailing trucks steer and do not.
+                        trucks.Add(w == def.MainDriverIndex ? 0 : -1);
                     }
                 }
             }
             float d = def != null && def.MainDriverIndex >= 0 && def.MainDriverIndex < (def.Wheelsets?.Count ?? 0)
                 ? def.Wheelsets[def.MainDriverIndex].Diameter
                 : 0f;
-            return Sorted(back, driven, d > 0.3f ? d : 1.4f);
+            var layout = Sorted(back, driven, trucks, d > 0.3f ? d : 1.4f);
+            layout.RigidDrivers = true;
+            return layout;
         }
 
         /// <summary>Cars, tenders and diesels: two trucks from the definition's truck geometry.</summary>
@@ -203,6 +216,8 @@ namespace DynamicTrackAcoustics.Adapters
             float frontTruck = geom.InsetFront - car.wheelInsetF;
             var back = new List<float>();
             var driven = new List<bool>();
+            var trucks = new List<int>();
+            int t = 0;
             foreach (float centre in new[] { frontTruck, frontTruck + geom.Separation })
             {
                 float start = centre - TruckAxleSpacingM * (perTruck - 1) / 2f;
@@ -210,24 +225,30 @@ namespace DynamicTrackAcoustics.Adapters
                 {
                     back.Add(start + k * TruckAxleSpacingM);
                     driven.Add(car is DieselLocomotive);
+                    trucks.Add(t);
                 }
+                t++;
             }
 
             float d = truck != null ? truck.Diameter : 0f;
             if (d < 0.3f && diesel != null) d = diesel.WheelDiameterIn * 0.0254f;
-            return Sorted(back, driven, d > 0.3f ? d : DefaultWheelDiameterM);
+            return Sorted(back, driven, trucks, d > 0.3f ? d : DefaultWheelDiameterM);
         }
 
-        private static AxleLayout Sorted(List<float> back, List<bool> driven, float diameter)
+        private static AxleLayout Sorted(List<float> back, List<bool> driven, List<int> trucks, float diameter)
         {
             var idx = new int[back.Count];
             for (int i = 0; i < idx.Length; i++) idx[i] = i;
             Array.Sort(idx, (x, y) => back[x].CompareTo(back[y]));
-            var layout = new AxleLayout { BackM = new float[idx.Length], Driven = new bool[idx.Length], WheelDiameterM = diameter };
+            var layout = new AxleLayout
+            {
+                BackM = new float[idx.Length], Driven = new bool[idx.Length], Truck = new int[idx.Length], WheelDiameterM = diameter
+            };
             for (int i = 0; i < idx.Length; i++)
             {
                 layout.BackM[i] = back[idx[i]];
                 layout.Driven[i] = driven[idx[i]];
+                layout.Truck[i] = trucks[idx[i]];
             }
             return layout;
         }
@@ -456,6 +477,30 @@ namespace DynamicTrackAcoustics.Adapters
                 return (f & TrackSegment.Flags.BridgeSupportsSteel) != 0 ? StructureKind.SteelBridge : StructureKind.Bridge;
             return StructureKind.None;
         }
+
+        public float GetCurvatureDegrees(string segmentId, float distanceAlongSegmentM)
+        {
+            var seg = Info(segmentId)?.Segment;
+            var graph = Graph.Shared;
+            if (seg == null || graph == null) return 0f;
+            try
+            {
+                float len = seg.GetLength();
+                float d = len > 0f ? Mathf.Clamp(distanceAlongSegmentM, 0f, len) : 0f;
+                return graph.CurvatureAtLocation(new Location(seg, d, TrackSegment.End.A));
+            }
+            catch (Exception e)
+            {
+                if (!_warnedCurvature)
+                {
+                    _warnedCurvature = true;
+                    _warn?.Invoke("curvature unavailable, flange squeal only on switches: " + e.Message);
+                }
+                return 0f;
+            }
+        }
+
+        private bool _warnedCurvature;
 
         private SegmentInfo Info(string segmentId)
         {

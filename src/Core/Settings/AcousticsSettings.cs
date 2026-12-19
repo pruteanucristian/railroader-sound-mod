@@ -131,6 +131,11 @@ namespace DynamicTrackAcoustics.Core
         public float MinCylinderPressurePsi { get; set; } = 0.5f;
         /// <summary>Brake cylinder pressure mapped to full loop volume.</summary>
         public float FullCylinderPressurePsi { get; set; } = 50f;
+        /// <summary>
+        /// Hand brakes sound like an air application of the same brake force (the game counts a 64 psi application as
+        /// force 1), times this weight. 0 = hand brakes are silent.
+        /// </summary>
+        public float HandbrakeWeight { get; set; } = 1f;
         public float StickSlipPulsesPerWheelRev { get; set; } = 4f;
         public float MinPulseHz { get; set; } = 2f;
         public float MaxPulseHz { get; set; } = 12f;
@@ -187,6 +192,10 @@ namespace DynamicTrackAcoustics.Core
         public bool JointAtSegmentBoundaries { get; set; } = false;
         /// <summary>Per-joint level variation, ± this fraction (0.15 ≈ ±1.3 dB), fixed per joint by its hash.</summary>
         public float VolumeJitter { get; set; } = 0.15f;
+        /// <summary>Extra level variation per axle at one joint, ± this fraction (0.12 ≈ ±1 dB), fixed per axle and joint.</summary>
+        public float AxleVolumeJitter { get; set; } = 0.12f;
+        /// <summary>Extra pitch variation per axle at one joint, ± this fraction, fixed per axle and joint.</summary>
+        public float AxlePitchJitter { get; set; } = 0.02f;
         /// <summary>Above this speed the impacts get quieter (20 mph)...</summary>
         public float SpeedAttenuationStartKmh { get; set; } = 32.187f;
         /// <summary>...reaching the full attenuation at this speed (35 mph) and staying there.</summary>
@@ -207,6 +216,57 @@ namespace DynamicTrackAcoustics.Core
         public float ReversedRattleBoost { get; set; } = 0.25f;
         /// <summary>Safety cap for crossings emitted per axle per frame (low FPS at high speed).</summary>
         public int MaxCrossingsPerFrame { get; set; } = 8;
+    }
+
+    /// <summary>
+    /// Joint sequences: files named &lt;stem&gt;_a, _b, ... are consecutive impacts of one recording and play on
+    /// consecutive axles of a group (a truck, or two trucks close together), mixed with the solo cuts.
+    /// </summary>
+    public sealed class SequenceSettings
+    {
+        /// <summary>
+        /// Share of joints that play a sequence instead of solo cuts, per speed band (fixed per joint by its hash):
+        /// 2:1 in the low band, 3:1 in the mid band.
+        /// </summary>
+        public float ChanceLow { get; set; } = 0.667f;
+        public float ChanceMid { get; set; } = 0.75f;
+        public float ChanceHigh { get; set; } = 0.5f;
+        /// <summary>Axles of one car closer than this belong to one truck.</summary>
+        public float BogieMaxGapM { get; set; } = 2.6f;
+        /// <summary>Two neighbouring trucks whose facing axles are closer than this play one a-b-c-d sequence.</summary>
+        public float PairMaxGapM { get; set; } = 4.5f;
+    }
+
+    /// <summary>
+    /// Flange squeal: a truck in a tight curve or on the diverging route of a switch squeals now and then, on average
+    /// once every MeanDistanceM of such track. A steam locomotive's rigid drivers squeal SteamMultiplier times as often.
+    /// </summary>
+    public sealed class SquealSettings
+    {
+        public bool Enabled { get; set; } = true;
+        /// <summary>15 mph.</summary>
+        public float MinSpeedKmh { get; set; } = 24.14f;
+        /// <summary>30 mph.</summary>
+        public float MaxSpeedKmh { get; set; } = 48.28f;
+        /// <summary>Curves of at least this degree of curve squeal (8 degrees = about 220 m radius).</summary>
+        public float MinCurveDegrees { get; set; } = 8f;
+        /// <summary>The diverging route of a switch squeals too (from the points to the heel).</summary>
+        public bool DivergingSwitches { get; set; } = true;
+        /// <summary>One squeal per truck on average every this many metres of squealing track.</summary>
+        public float MeanDistanceM { get; set; } = 400f;
+        public float SteamMultiplier { get; set; } = 2f;
+        /// <summary>Only this many trucks nearest the camera may squeal; each rolls its own chance.</summary>
+        public int NearestTrucks { get; set; } = 4;
+        public float Volume { get; set; } = 0.6f;
+        /// <summary>± pitch variation per squeal.</summary>
+        public float PitchJitter { get; set; } = 0.05f;
+    }
+
+    /// <summary>The tuning window.</summary>
+    public sealed class UiSettings
+    {
+        /// <summary>Key combination that opens the window, e.g. "Ctrl+Shift+X".</summary>
+        public string Hotkey { get; set; } = "Ctrl+Shift+X";
     }
 
     /// <summary>
@@ -268,6 +328,9 @@ namespace DynamicTrackAcoustics.Core
         public StructureSettings Structures { get; set; } = new StructureSettings();
         public MaskingSettings Masking { get; set; } = new MaskingSettings();
         public RoutingSettings Routing { get; set; } = new RoutingSettings();
+        public SequenceSettings Sequences { get; set; } = new SequenceSettings();
+        public SquealSettings Squeal { get; set; } = new SquealSettings();
+        public UiSettings Ui { get; set; } = new UiSettings();
         public Dictionary<string, TrackClassProfile> TrackClasses { get; set; } = DefaultTrackClasses();
 
         public static Dictionary<string, TrackClassProfile> DefaultTrackClasses()
@@ -355,6 +418,8 @@ namespace DynamicTrackAcoustics.Core
 
             if (Joints.MaxCrossingsPerFrame < 1) Joints.MaxCrossingsPerFrame = 1;
             Joints.VolumeJitter = Clamp(Joints.VolumeJitter, 0f, 0.9f);
+            Joints.AxleVolumeJitter = Clamp(Joints.AxleVolumeJitter, 0f, 0.9f);
+            Joints.AxlePitchJitter = Clamp(Joints.AxlePitchJitter, 0f, 0.3f);
             Joints.LowBankPitch = Clamp(Joints.LowBankPitch, 0.5f, 2f);
             Joints.AutoPitchMax = Clamp(Joints.AutoPitchMax, 0.5f, 2f);
             Joints.HighBankPitch = Clamp(Joints.HighBankPitch, 0.5f, 2f);
@@ -379,6 +444,27 @@ namespace DynamicTrackAcoustics.Core
             if (Routing.AudibleCutoffM < 1f) Routing.AudibleCutoffM = 1f;
             InteriorMix.AdjacentNearEndCutFraction = Clamp(InteriorMix.AdjacentNearEndCutFraction, 0f, 1f);
             Routing.FullVolumeDistanceM = Clamp(Routing.FullVolumeDistanceM, 0.5f, 100f);
+            b.HandbrakeWeight = Clamp(b.HandbrakeWeight, 0f, 4f);
+
+            if (Sequences == null) Sequences = new SequenceSettings();
+            Sequences.ChanceLow = Clamp(Sequences.ChanceLow, 0f, 1f);
+            Sequences.ChanceMid = Clamp(Sequences.ChanceMid, 0f, 1f);
+            Sequences.ChanceHigh = Clamp(Sequences.ChanceHigh, 0f, 1f);
+            Sequences.BogieMaxGapM = Clamp(Sequences.BogieMaxGapM, 0.5f, 5f);
+            Sequences.PairMaxGapM = Clamp(Sequences.PairMaxGapM, 0f, 20f);
+
+            if (Squeal == null) Squeal = new SquealSettings();
+            Squeal.MinSpeedKmh = Clamp(Squeal.MinSpeedKmh, 0f, 200f);
+            if (Squeal.MaxSpeedKmh < Squeal.MinSpeedKmh) Squeal.MaxSpeedKmh = Squeal.MinSpeedKmh;
+            Squeal.MinCurveDegrees = Clamp(Squeal.MinCurveDegrees, 0f, 60f);
+            Squeal.MeanDistanceM = Clamp(Squeal.MeanDistanceM, 10f, 100000f);
+            Squeal.SteamMultiplier = Clamp(Squeal.SteamMultiplier, 0f, 10f);
+            Squeal.NearestTrucks = Math.Max(0, Math.Min(32, Squeal.NearestTrucks));
+            Squeal.Volume = Clamp(Squeal.Volume, 0f, 4f);
+            Squeal.PitchJitter = Clamp(Squeal.PitchJitter, 0f, 0.5f);
+
+            if (Ui == null) Ui = new UiSettings();
+            if (string.IsNullOrWhiteSpace(Ui.Hotkey)) Ui.Hotkey = "Ctrl+Shift+X";
             return this;
         }
 

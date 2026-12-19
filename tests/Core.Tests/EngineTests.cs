@@ -21,6 +21,8 @@ namespace DynamicTrackAcoustics.Tests
         public JointGrid GetJointGrid(string segmentId) => JointGrid.Local;
         public IReadOnlyList<TrackFeature> GetFeatures(string segmentId) => Features.TryGetValue(segmentId, out var f) ? f : null;
         public StructureKind GetStructure(string segmentId, float d, Vec3 p) => Structure;
+        public float Curvature;
+        public float GetCurvatureDegrees(string segmentId, float d) => Curvature;
     }
 
     internal sealed class FakeCamera : ICameraSource
@@ -32,8 +34,12 @@ namespace DynamicTrackAcoustics.Tests
     internal sealed class FakeBank : ISoundBank
     {
         public int Variants = 4;
-        public int VariantCount(SoundCategory category) => Variants;
-        public float GetDurationSeconds(SoundCategory category, int variant) => 0.3f;
+        public readonly Dictionary<SoundCategory, SampleSet> Sets = new Dictionary<SoundCategory, SampleSet>();
+        public readonly Dictionary<SoundCategory, int> Counts = new Dictionary<SoundCategory, int>();
+        public int VariantCount(SoundCategory category) => Counts.TryGetValue(category, out var n) ? n : Variants;
+        public float GetDurationSeconds(SoundCategory category, int variant) => category == SoundCategory.Squeal ? 1f : 0.3f;
+        public SampleSet GetSampleSet(SoundCategory category) =>
+            Sets.TryGetValue(category, out var s) ? s : SampleSet.AllSolo(VariantCount(category));
     }
 
     internal sealed class FakeOutput : IAudioOutput
@@ -43,6 +49,8 @@ namespace DynamicTrackAcoustics.Tests
         public int Stops;
 
         public void PlayOneShot(int voice, SoundRequest request) => OneShots.Add((voice, request));
+        public readonly List<(int Voice, Vec3 Position)> Moves = new List<(int, Vec3)>();
+        public void MoveOneShot(int voice, Vec3 position) => Moves.Add((voice, position));
         public void SetBrakeLoop(int slot, BrakeLoopCommand command) => Loops[slot] = command;
         public void StopBrakeLoop(int slot) { Loops.Remove(slot); Stops++; }
     }
@@ -300,6 +308,7 @@ namespace DynamicTrackAcoustics.Tests
 
             var settings = new AcousticsSettings();
             settings.Masking.Enabled = false;
+            settings.Joints.AxleVolumeJitter = 0f; // compare axles at one joint level
             settings.InteriorMix.AdjacentCar1Volume = 0.3548f; // -9 dB
             var rig = new Rig(settings);
             var mine = Car("mine", 40f, 10f, 0f, "A", 0);

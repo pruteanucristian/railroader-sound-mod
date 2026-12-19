@@ -140,7 +140,7 @@ Save-Png $bmp $g (Join-Path $OutDir 'image1_every_axle.png')
 # ---------------- Image 2: brakes + tuning ----------------
 $c = New-Canvas 1920 1080; $bmp = $c[0]; $g = $c[1]
 Write-Text $g 'Brakes that fade like the real thing' 'Segoe UI' 78 'Bold' $white 90 70
-Write-Text $g 'Four speed bands, fade-in 3 mph above, fade-out over the last metre. Tune it all live: Ctrl+Shift+A.' 'Segoe UI' 32 'Regular' $muted 96 175
+Write-Text $g 'Four speed bands, fade-in 3 mph above, fade-out over the last metre. Tune it all live: Ctrl+Shift+X.' 'Segoe UI' 32 'Regular' $muted 96 175
 # chart area
 $cx0 = 140; $cx1 = 1780; $cy0 = 300; $cy1 = 860
 $axis = New-Object System.Drawing.Pen (Get-Col 'A9B6C3' 160), 2
@@ -184,7 +184,7 @@ Write-Text $g 'last metre' 'Segoe UI' 24 'Italic' $amber ((Get-X 0.5) - 120) ((G
 $wx = 140; $wy = 935; $ww = 520; $wh = 120
 $g.FillRectangle((New-Object System.Drawing.SolidBrush (Get-Col '0B1118' 230)), $wx, $wy, $ww, $wh)
 $g.DrawRectangle((New-Object System.Drawing.Pen (Get-Col 'A9B6C3' 120), 2), $wx, $wy, $ww, $wh)
-Write-Text $g 'Ctrl+Shift+A  ·  live tuning' 'Segoe UI' 22 'Bold' $white ($wx + 16) ($wy + 10)
+Write-Text $g 'Ctrl+Shift+X  ·  live tuning' 'Segoe UI' 22 'Bold' $white ($wx + 16) ($wy + 10)
 $labels = @('Fade out over the last', 'Fade in over'); $vals = @(0.35, 0.55)
 for ($k = 0; $k -lt 2; $k++) {
     $ly = $wy + 52 + $k*32

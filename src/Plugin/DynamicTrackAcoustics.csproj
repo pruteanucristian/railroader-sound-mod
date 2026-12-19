@@ -50,6 +50,10 @@
     <Reference Include="UnityEngine.AudioModule"><HintPath>$(GameManagedDir)\UnityEngine.AudioModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.IMGUIModule"><HintPath>$(GameManagedDir)\UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(GameManagedDir)\UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
+    <!-- The tuning window and Preferences > Mods use the game's own UI builder (uGUI + TextMeshPro). -->
+    <Reference Include="UnityEngine.UI"><HintPath>$(GameManagedDir)\UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIModule"><HintPath>$(GameManagedDir)\UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.TextMeshPro"><HintPath>$(GameManagedDir)\Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
     <!-- Unity 2021+ assemblies are built against .NET Standard 2.1; the game ships the facade. -->
     <Reference Include="netstandard" Condition="Exists('$(GameManagedDir)\netstandard.dll')"><HintPath>$(GameManagedDir)\netstandard.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>

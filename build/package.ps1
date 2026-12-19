@@ -39,7 +39,7 @@ if ($Deploy) {
     $mods = Join-Path ([Environment]::GetFolderPath('MyDocuments')) "Railroader/Mods"
     $target = Join-Path $mods $modName
     New-Item -ItemType Directory -Force $mods | Out-Null
-    # Settings saved from the in-game window (Ctrl+Shift+A) are newer than the repo copy: keep them, and bring them
+    # Settings saved from the in-game window (Ctrl+Shift+X) are newer than the repo copy: keep them, and bring them
     # back into mod/ so they are not lost (the previous repo copy is kept in build/).
     $deployedSettings = Join-Path $target "TrackAcoustics.settings.json"
     $repoSettings = Join-Path $root "mod/TrackAcoustics.settings.json"

@@ -9,6 +9,7 @@ namespace DynamicTrackAcoustics.Core
         private readonly float[] _remaining;
         private readonly float[] _distance;
         private readonly bool[] _busy;
+        private readonly int[] _generation;
 
         public VoicePool(int capacity)
         {
@@ -16,6 +17,7 @@ namespace DynamicTrackAcoustics.Core
             _remaining = new float[capacity];
             _distance = new float[capacity];
             _busy = new bool[capacity];
+            _generation = new int[capacity];
         }
 
         public int Capacity => _busy.Length;
@@ -32,6 +34,9 @@ namespace DynamicTrackAcoustics.Core
 
         public bool IsBusy(int voice) => _busy[voice];
 
+        /// <summary>Counts the sounds started on a voice, so a sound that was stolen can be told apart from its successor.</summary>
+        public int Generation(int voice) => _generation[voice];
+
         /// <returns>Voice index to play on (any sound on it must be replaced), or -1 if the request loses.</returns>
         public int Acquire(float distance, float durationSeconds)
         {
@@ -46,6 +51,7 @@ namespace DynamicTrackAcoustics.Core
             if (_busy[victim] && !(farthest > distance)) return -1;
 
             _busy[victim] = true;
+            _generation[victim]++;
             _distance[victim] = distance;
             _remaining[victim] = durationSeconds > 0f ? durationSeconds : 0.5f;
             return victim;

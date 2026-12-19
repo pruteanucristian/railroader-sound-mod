@@ -18,8 +18,9 @@ of their freesound sources (CC0, CC BY 4.0, CC BY-NC 4.0), listed in `mod/CREDIT
 Settings live in `TrackAcoustics.settings.json` next to the DLL (region preset EU/US, voice budgets, interior mix,
 brake thresholds, MOW class profiles, tunnel/bridge effects). The track class comes from the map editor
 (`startingClass` in the active map's Map.json) when a segment has one, otherwise from the game's MOW posted class.
-**In-game tuning window: Ctrl+Shift+A.** Sliders for rail length and volume per class, level variation, the speed
-level drop, pitch bands, cab mix, bridges/tunnels and brake fades apply live. "Save to settings file" writes the
+**In-game tuning window: Ctrl+Shift+X** (`Ui.Hotkey`), or Preferences > Mods. A native game window: sliders for rail
+length and volume per class, level variation, the speed level drop, pitch bands, joint sequences, flange squeal, cab
+mix, bridges/tunnels, hand brakes and brake fades apply live. "Save to settings file" writes the
 JSON in the mod folder; the next `package.ps1 -Deploy` copies a newer in-game file back into `mod/` (old copy `build/TrackAcoustics.settings.json.bak`).
 `DebugJoints: true` logs the first `DebugJointCount` joint crossings of the camera's car (measured spacing, class,
 stock clack counters) to Player.log; turn it off once tuning is done.
@@ -55,7 +56,11 @@ Build and package the mod (needs a .NET SDK and the game installed):
 
 Mono, 44.1 kHz, 16-bit `.wav` (24-bit and 32-bit float also load; stereo is downmixed). Any number of variants per
 folder; files are taken in name order, and each joint picks its variant from a deterministic hash, so renaming or
-adding files changes which joint gets which sample.
+adding files changes which joint gets which sample. Files named `<stem>_a`, `<stem>_b`, ... (consecutive letters from
+`a`) form a **sequence**: consecutive wheels of one recording, played on consecutive axles of a truck or of two trucks
+close together (`Sequences` in the settings). Every other file is a solo cut. `build/import_samples.py` resamples,
+level-matches and renames a batch from `samples/<batch>/` into these folders; `build/normalize_joints.py` then brings
+every joint sample of the three speed bands to one impact loudness (run it after adding joint samples).
 
 | Folder | Content |
 | --- | --- |
@@ -67,6 +72,7 @@ adding files changes which joint gets which sample.
 | `Brakes/Loop_6-3` | Seamless loop: 6 to 3 km/h |
 | `Brakes/Loop_3-Stop` | Seamless loop: 3 km/h to the stop (the "screech end" the stop finishes on) |
 | `Brakes/Settle_Clunk` | One-shot ~0.15 s at standstill (currently a silent file until a real clunk is found) |
+| `Squeal` | Flange squeal one-shots 0.7-1.2 s, riding on the truck (`Squeal` in the settings) |
 
 Braking plays one loop per speed band, cut from the matching stretch of a recording of a train braking from ~15 km/h
 to a stop; neighbouring bands crossfade over about 1 km/h (`LowSpeedBrakes.Layers` in the settings). Real brake noise

@@ -54,6 +54,12 @@ namespace DynamicTrackAcoustics.Unity
             v.Source.Play();
         }
 
+        public void MoveOneShot(int voice, Vec3 position)
+        {
+            if (voice < 0 || voice >= _oneShots.Length) return;
+            _oneShots[voice].Go.transform.position = ToUnity(position);
+        }
+
         public void SetBrakeLoop(int slot, BrakeLoopCommand c)
         {
             if (slot < 0 || slot >= _brakeLayers.Length) return;

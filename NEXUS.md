@@ -1,4 +1,4 @@
-# Nexus Mods page: Dynamic Track & Brake Acoustics v0.2.1
+# Nexus Mods page: Dynamic Track & Brake Acoustics v0.3.0
 
 Paste each block into the matching field. The blocks use BBCode, which Nexus renders.
 
@@ -30,6 +30,7 @@ To uninstall, delete the [b]DynamicTrackAcoustics[/b] folder. Your settings live
 [*]Every axle of every car within 300 m of the camera clacks at every rail joint, positioned from the real car geometry (trucks, or every wheelset of a steam locomotive).
 [*]Rail length follows the track class: 12.5 / 18.9 / 24.1 / 32.2 / 40 m for classes 1-5. The class set in the map editor is used when a segment has one; otherwise the game's MOW class.
 [*]The joint pattern runs on across track segments, and every joint has its own fixed character.
+[*]Joint sequences: two trucks close together (coupled car ends, short cars) play recorded wheel-by-wheel sequences a-b-c-d, mixed with solo impacts. Steam drivers play as one rigid group: a-b-c, a-b-c-d, or a-b-b-c-d / a-b-c-c-d for five.
 [*]Heavier axles hit harder and deeper; driven axles get a small boost.
 [*]The game's own joint clacks are muted.
 [/list]
@@ -47,6 +48,12 @@ To uninstall, delete the [b]DynamicTrackAcoustics[/b] folder. Your settings live
 [*]Extra rattle on the diverging route (silent for now).
 [/list]
 
+[b]Flange squeal[/b]
+[list]
+[*]Between 8 and 64 mph, trucks in curves of 6° and sharper or on the diverging route of a switch squeal now and then (on average once every 210 m); only the 5 trucks nearest the camera, each with its own chance. The squeal rides on the truck.
+[*]Steam locomotives squeal three times as often: rigid driver frame.
+[/list]
+
 [b]Bridges and tunnels[/b]
 [list]
 [*]Every bridge: +3 dB and a small reverb. Steel bridges are also slightly pitched down.
@@ -59,6 +66,7 @@ To uninstall, delete the [b]DynamicTrackAcoustics[/b] folder. Your settings live
 [*]Fade-in from 3 mph above the first band: longer under gentle braking, shorter under hard braking.
 [*]Fade-out over the last metre before the stop, predicted from the actual deceleration; even a sudden stop fades instead of cutting.
 [*]Up to three cars brake audibly at once, the nearest to the camera.
+[*]Hand brakes count too: a car dragged with its hand brake on sounds like an air application of the same force.
 [/list]
 
 [b]Camera-aware mix[/b]
@@ -68,16 +76,17 @@ To uninstall, delete the [b]DynamicTrackAcoustics[/b] folder. Your settings live
 [*]The game's [b]Wheels[/b] volume slider controls these sounds.
 [/list]
 
-[b]In-game tuning window: Ctrl+Shift+A[/b] (every control is explained in [b]instructions.txt[/b])
+[b]In-game tuning window: Ctrl+Shift+X, or Preferences > Mods[/b] (every control is explained in [b]instructions.txt[/b])
 [list]
-[*]Live sliders: rail length, joint volume, pitch variation and rattle per class; level variation and speed level drop; crossover, auto-pitch start, max pitch and pitch steps; frog, heel and rattle volume; cab mix; bridge and tunnel effects; brake fades.
+[*]A normal game window: opaque, takes the mouse, remembers its place. The key combination can be changed in the settings file.
+[*]Live sliders: joint sequences and flange squeal; hand brakes; rail length, joint volume, pitch variation and rattle per class; level variation and speed level drop; crossover, auto-pitch start, max pitch and pitch steps; frog, heel and rattle volume; cab mix; bridge and tunnel effects; brake fades.
+[*]Sound log (Debug section): every sound of the nearest trucks with file, volume breakdown, pitch, distance and reason; Copy to clipboard for bug reports.
 [*]Save, Reload and Defaults buttons. Everything is also in [b]TrackAcoustics.settings.json[/b].
 [/list]
 
 [b]Known limitations[/b]
 [list]
 [*]Rattle and the brake "settle clunk" at the stop are silent for now, until real recordings are found.
-[*]The tuning window is a simple overlay: clicks on it can also reach the game. It is easiest to use from the orbit camera.
 [*]Not yet tested in multiplayer or with the US (staggered joint) preset.
 [/list]
 
@@ -88,7 +97,6 @@ To uninstall, delete the [b]DynamicTrackAcoustics[/b] folder. Your settings live
 [*]More joint samples, ideally own recordings
 [*]Separate character for wooden trestles vs. steel bridges
 [*]Different joint sound per car type (freight, passenger, locomotive)
-[*]Tuning window in the game's own UI style, with a configurable hotkey
 [*]Test and tune the US preset; test multiplayer and long consists
 [/list]
 ```
@@ -107,6 +115,19 @@ To uninstall, delete the [b]DynamicTrackAcoustics[/b] folder. Your settings live
 ## Changelog
 
 Nexus asks for the changelog one version at a time, one change per line, in plain text (no BBCode).
+
+Version 0.3.0
+```
+Joint sequences: recorded wheel-by-wheel sequences (a, b, c, d) play on two trucks close together (coupled car ends, short cars), in the order their wheels hit the joint; single trucks play two-wheel sequences; steam drivers play as one rigid group (3 axles a-b-c, 4 a-b-c-d, 5 a-b-b-c-d or a-b-c-c-d), three-axle trucks a-b-c. Mixed with solo impacts; share adjustable.
+New low- and mid-speed joint samples, from videos by Mihail Cioinica.
+Flange squeal between 8 and 64 mph in curves of 6° and sharper and on the diverging route of switches, about once every 210 m per truck; steam locomotives three times as often. Only the 5 trucks nearest the camera can squeal, each with its own chance. The squeal rides on the truck.
+At a sequence joint every axle of a vehicle plays from one recording: a 2-8-2 plays a | a-b-c-d | a. Two thirds of the joints play sequences at low speed, three quarters at mid speed.
+Every axle hits a joint slightly louder or softer and higher or lower, so a train crossing one joint no longer repeats one identical hit.
+Joint samples of the low, mid and high speed bands level-matched: no more jump in loudness when the high band takes over.
+Sound log window (Debug section of the tuning window): every sound of the trucks nearest the camera, with the file, volume breakdown, pitch, distance and reason. Copy to clipboard for bug reports.
+Hand brakes now make the low-speed brake sound, like an air application of the same brake force.
+New tuning window in the game's own style: opaque, takes the mouse, remembers its place. Opens with Ctrl+Shift+X (configurable) or from Preferences > Mods.
+```
 
 Version 0.2.1
 ```

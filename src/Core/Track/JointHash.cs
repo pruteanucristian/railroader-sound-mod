@@ -8,6 +8,15 @@ namespace DynamicTrackAcoustics.Core
         public const uint Pitch = 3;
         public const uint Volume = 4;
         public const uint RattleVariant = 5;
+        public const uint Sequence = 6;
+        public const uint SequencePick = 7;
+        public const uint Squeal = 8;
+        public const uint SquealVariant = 9;
+        public const uint SquealPitch = 10;
+        public const uint SequenceStretch = 11;
+        public const uint SequenceHalf = 12;
+        public const uint AxleVolume = 13;
+        public const uint AxlePitch = 14;
     }
 
     /// <summary>

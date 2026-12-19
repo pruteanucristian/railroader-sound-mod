@@ -11,6 +11,7 @@ namespace DynamicTrackAcoustics.Unity
     internal sealed class UnitySoundBank : ISoundBank
     {
         private readonly Dictionary<SoundCategory, List<AudioClip>> _clips = new Dictionary<SoundCategory, List<AudioClip>>();
+        private readonly Dictionary<SoundCategory, SampleSet> _sets = new Dictionary<SoundCategory, SampleSet>();
 
         public static UnitySoundBank Load(string soundsDir, Action<string> warn)
         {
@@ -38,6 +39,9 @@ namespace DynamicTrackAcoustics.Unity
                         warn("skipping " + file + ": " + e.Message);
                     }
                 }
+                var names = new List<string>();
+                foreach (var clip in list) names.Add(clip.name);
+                bank._sets[category] = SampleSet.FromNames(names);
             }
             return bank;
         }
@@ -46,6 +50,12 @@ namespace DynamicTrackAcoustics.Unity
         {
             List<AudioClip> list;
             return _clips.TryGetValue(category, out list) ? list.Count : 0;
+        }
+
+        public SampleSet GetSampleSet(SoundCategory category)
+        {
+            SampleSet set;
+            return _sets.TryGetValue(category, out set) ? set : SampleSet.AllSolo(VariantCount(category));
         }
 
         public float GetDurationSeconds(SoundCategory category, int variant)
@@ -68,6 +78,8 @@ namespace DynamicTrackAcoustics.Unity
             {
                 if (sb.Length > 0) sb.Append(", ");
                 sb.Append(category).Append('=').Append(VariantCount(category));
+                SampleSet set;
+                if (_sets.TryGetValue(category, out set) && set.HasSequences) sb.Append(" (").Append(set.Sequences.Count).Append(" seq)");
             }
             return sb.ToString();
         }

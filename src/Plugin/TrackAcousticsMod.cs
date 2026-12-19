@@ -35,6 +35,7 @@ namespace DynamicTrackAcoustics
             _harmony = new Harmony(HarmonyId);
             _harmony.PatchAll(typeof(TrackAcousticsMod).Assembly);
             CreateConfigWindow();
+            ModsTab.Add(_harmony, SettingsPanel.BuildModsSection, Warn);
             Info("loaded (region " + Settings.RegionPreset + ", " + Settings.MaxJointVoices + " joint / " +
                  Settings.MaxBrakeVoices + " brake voices)");
         }
@@ -42,6 +43,7 @@ namespace DynamicTrackAcoustics
         public void OnModUnload()
         {
             DestroyWorldObjects();
+            ModsTab.RemoveAll();
             if (_window != null) UnityEngine.Object.Destroy(_window);
             _window = null;
             if (_harmony != null) _harmony.UnpatchAll(HarmonyId);
@@ -54,18 +56,21 @@ namespace DynamicTrackAcoustics
 
         private string SettingsPath => Path.Combine(_context.ModDirectory, SettingsFileName);
 
-        /// <summary>The tuning window lives for the whole session (menus included), toggled with Ctrl+Shift+A.</summary>
+        /// <summary>
+        /// The hotkey listener lives for the whole session; the tuning window itself is a game window, created by the
+        /// scene's window manager on first use (see TuningWindow).
+        /// </summary>
         private void CreateConfigWindow()
         {
             try
             {
                 _window = new GameObject("DynamicTrackAcoustics.Config");
                 UnityEngine.Object.DontDestroyOnLoad(_window);
-                var w = _window.AddComponent<ConfigWindow>();
-                w.ResetTracking = () => _engine?.ResetTracking();
-                w.Save = SaveSettings;
-                w.Reload = () => ReplaceSettings(SettingsLoader.Load(SettingsPath, Info, Warn), "reloaded from file");
-                w.Defaults = () => ReplaceSettings(new AcousticsSettings().Normalize(), "defaults (not saved)");
+                _window.AddComponent<ConfigHotkey>().Warn = Warn;
+                SettingsPanel.ResetTracking = () => _engine?.ResetTracking();
+                SettingsPanel.Save = SaveSettings;
+                SettingsPanel.Reload = () => ReplaceSettings(SettingsLoader.Load(SettingsPath, Info, Warn), "reloaded from file");
+                SettingsPanel.Defaults = () => ReplaceSettings(new AcousticsSettings().Normalize(), "defaults (not saved)");
             }
             catch (Exception e)
             {
