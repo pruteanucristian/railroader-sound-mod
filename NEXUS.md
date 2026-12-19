@@ -1,30 +1,36 @@
 # Nexus Mods page: Dynamic Track & Brake Acoustics v0.3.0
 
-Paste each block into the matching field. The blocks use BBCode, which Nexus renders.
+Copy only what is inside each fenced block, never the headings or the ``` lines. Nexus renders BBCode, not Markdown.
 
 ---
 
-## Description
+## Brief overview
+
+The short summary field (plain text, at most 350 characters; this one is 265).
+
+```
+Per-axle rail joint, switch, flange squeal and low-speed brake sounds, driven by real car geometry, track class, curves, bridges and tunnels. Recorded wheel-by-wheel joint sequences, hand brake sounds and a native tuning window (Ctrl+Shift+X or Preferences > Mods).
+```
+
+## Detailed description
+
+The whole mod page: paste it into the description editor in one go (switch the editor to BBCode/source mode first if it has one).
 
 ```
 Physics-based rail joint, switch, flange squeal and low-speed brake sounds for Railroader. Sounds are computed per axle from the real car geometry, the track class (map editor class or MOW class 1-5), switches, curves, bridges and tunnels, and the camera position. Recorded wheel-by-wheel joint sequences make every truck, car end and steam driver group sound like the real thing.
 
 Native MOW mod (no external loader needed). The code is MIT licensed: modders and the Railroader developers may reuse any of it. The sounds keep the licences of their freesound sources (CC0, CC BY 4.0, CC BY-NC 4.0); the samples cut from YouTube videos (dulevoz, TC Rail, Trains, Tractors & More, and [url=https://www.youtube.com/@mihailcioinica]Mihail Cioinica[/url] for the joint sequences and flange squeal) remain the property of their channel owners and are used with credit. Everything is listed in [b]CREDITS.md[/b] in the mod folder. Because one source is CC BY-NC, this mod is for [b]non-commercial use only[/b].
-```
 
-## Installation instructions
+[size=5][b]Installation[/b][/size]
 
-```
 1. Copy the [b]DynamicTrackAcoustics[/b] folder into [b]Documents\Railroader\Mods[/b].
 2. In Railroader, enable the mod and turn on [b]Allow Unsafe DLL Mods[/b].
 3. Restart Railroader.
 
 To uninstall, delete the [b]DynamicTrackAcoustics[/b] folder. Your settings live in [b]TrackAcoustics.settings.json[/b] inside that folder; keep a copy if you want them back later.
-```
 
-## Main features
+[size=5][b]Features[/b][/size]
 
-```
 [b]Rail joints, per axle[/b]
 [list]
 [*]Every axle of every car within 300 m of the camera clacks at every rail joint, positioned from the real car geometry (trucks, or every wheelset of a steam locomotive).
@@ -101,16 +107,23 @@ To uninstall, delete the [b]DynamicTrackAcoustics[/b] folder. Your settings live
 [*]Different joint sound per car type (freight, passenger, locomotive)
 [*]Test and tune the US preset; test multiplayer and long consists
 [/list]
-```
 
-## Requirements
+[size=5][b]Requirements[/b][/size]
 
-```
 [list]
 [*]Railroader 0.6 or newer.
 [*][b]Allow Unsafe DLL Mods[/b] must be enabled in the game's mod list (the mod is a native DLL mod).
 [*]No external mod loader needed. Harmony is included in the download.
 [*]Optional: to use per-segment track classes from the map editor, the map must store them with the map customizer's [b]startingClass[/b] field. Without it, the game's MOW track class is used.
+[/list]
+
+[size=5][b]Credits and thanks[/b][/size]
+
+[list]
+[*]The freesound.org recordists whose recordings became the joint and brake sounds: [b]2hear[/b], [b]keng-wai-chane-chick-te[/b], [b]Tomas_Mulcahy[/b], [b]ozvuk[/b] and [b]LG[/b]. Full credits and licences are in [b]CREDITS.md[/b] in the mod folder.
+[*]Giraffe Lab, for Railroader and its native modding support.
+[*]traincody, whose map customizer stores the per-segment track classes this mod reads.
+[*]Andreas Pardeike, for Harmony.
 [/list]
 ```
 
